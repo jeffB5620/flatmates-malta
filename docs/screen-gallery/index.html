@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flatmates Malta screens</title>
+<meta name="claude:search" content="A gallery of every screen in the Flatmates Malta mobile app, captured on an iPhone simulator. Screens are grouped by journey: signing up as a host or seeker, browsing blurred matches for free, a locked match, the paid pass, and an open match with full profile. Includes the chat screens. Phone screenshots sit in sideways-scrolling rows with a short note under each.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm product review, the app's own brand, nothing added
+   IDEA: a printed storyboard pinned up for a launch review, one row per journey
+   PICTURE: the real phone screens, large, in order
+   COLOUR and TYPE: the app's cream, navy and terracotta; Fraunces titles, Inter text
+   LAYOUT: short header with the flow at a glance, then one sideways row of phones per journey */
+:root{color-scheme:light dark;--bg:light-dark(#F6F1E9,#0f1b30);--card:light-dark(#fff,#16243d);--ink:light-dark(#14294B,#F6F1E9);--muted:light-dark(#5b6577,#b9c1cf);--line:light-dark(#E6DED2,#2a3a57);--accent:#B84A31;--peach:#F0B9A6;--good:light-dark(#2F7D55,#6fc496)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:#14294B;color:#F6F1E9;padding-bottom:clamp(24px,3vw,40px)}
+header p{max-width:66ch;color:#d7dce4;margin:14px 0 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0;padding:0;list-style:none}
+.flow a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #33496f;color:#F6F1E9;text-decoration:none;font-weight:500}
+.flow a:hover,.flow a:focus-visible{background:#B84A31;border-color:#B84A31;outline:none}
+.note{font-size:14px;color:#c7cfdb;margin-top:18px}
+section{border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+.head p{margin:8px 0 0;max-width:62ch;color:var(--muted)}
+.nav{display:flex;gap:8px}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:24px 2px 18px;scrollbar-width:thin}
+figure{flex:0 0 clamp(220px,24vw,290px);margin:0;scroll-snap-align:start}
+.phone{background:#0c0c0c;border-radius:34px;padding:7px;box-shadow:0 14px 30px -18px rgba(20,41,75,.55)}
+.phone img{display:block;width:100%;border-radius:28px;aspect-ratio:1320/2868;background:#F6F1E9}
+figcaption{margin-top:12px;font-size:15px}
+figcaption b{display:block;font-weight:600}
+figcaption span{color:var(--muted)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;margin-bottom:6px}
+.free{background:light-dark(#e3efe8,#1d3a2b);color:var(--good)}
+.paid{background:light-dark(#f7e1d8,#4a2219);color:light-dark(#8f341f,#F0B9A6)}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:600px){.nav{display:none}figure{flex-basis:72vw}}
+@media(prefers-reduced-motion:no-preference){.row{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Every screen, before launch</h1>
+  <p>Flatmates Malta as it runs today on an iPhone, journey by journey. Photos stay blurred until two people both say Interested and the viewer has the pass. Hosts pay before their room goes live.</p>
+  <ul class="flow" id="flow"></ul>
+  <p class="note">Screens from the iOS simulator on 7 December 2026. People and photos are demo data; payments aren’t connected yet.</p>
+</div></header>
+<main id="main"></main>
+<footer class="band"><div class="wrap">22 screens. The app has one look (light, in the brand colours); there are no other themes yet.</div></footer>
+<script>
+{
+const groups=[
+ {id:'sign-up',title:'Signing up',body:'Everyone starts here. A host describes their room; a seeker says what they need. Both then answer the same living-together and lifestyle questions.',shots:[
+  ['01-welcome','Welcome','Free to sign up and see who fits you.'],
+  ['02-role','Host or seeker','Host selected: someone with a room in the flat they live in.'],
+  ['03-about','About you','First name only is shown to others.'],
+  ['04-host','Your room (host)','Headline, area, rooms free, rent and bills.'],
+  ['04b-host-confirm','Your room, continued','Move-in month, minimum stay, and two checks: I live here, my landlord agrees.'],
+  ['04s-needs','What you need (seeker)','Budget, areas and move-in window. Seekers see this instead of Your room.'],
+  ['05-living','Living together','Dealbreakers that work both ways.'],
+  ['06-lifestyle','Your lifestyle','Eleven five-dot questions, each with how much it matters.']]},
+ {id:'host-pays',title:'Hosts pay first',body:'At the end of sign-up a host without a pass lands here. Their room goes live only once the Host pass is paid.',shots:[
+  ['07-host-pass','Host pass','“Pay and publish my room.” Free in the demo; price still to be set.',1]]},
+ {id:'free',title:'Browsing for free',body:'Free users see who fits, with blurred photos to create curiosity, and can say Interested to three people.',shots:[
+  ['08-matches-free','Your matches','Blurred photo strip, score, badges and the strongest shared answer.',0],
+  ['08b-profile-blurred','A profile before matching','Full written profile; photos still locked.',0]]},
+ {id:'locked',title:'A match, still locked',body:'When the other person says Interested too, it shows as a match, but the person stays blurred until the pass is bought.',shots:[
+  ['09-match-locked','It’s a match','“Get the pass to see them.”',1],
+  ['10-profile-locked','Locked profile','Same profile, with the pass as the only way forward.',1],
+  ['11-pass','The pass','Three months, one payment, no subscription.',1]]},
+ {id:'open',title:'With the pass',body:'Matches open up: real photos, the full profile and the side-by-side comparison, then Message and Find an agent.',shots:[
+  ['12-match-open','Open match','Tap to see the full profile.'],
+  ['13-profile-open','Open profile','Photos in a swipeable strip (demo photos are still blurhash stand-ins).'],
+  ['14-compare','How you compare','Your answer and theirs on each question, plus shared interests and references.']]},
+ {id:'messages',title:'Messages',body:'Chat opens on a match once you have the pass. Hosts show their flat with a place card, anyone can suggest a meet-up in a public place, and a host can’t ask for money before a viewing.',shots:[
+  ['15-messages-locked','Messages without the pass','Matches wait here until the pass is bought.',1],
+  ['16-messages','Messages','One row per match, with the last message and an unread count.'],
+  ['17-chat','A conversation','Safety tip, the host’s flat card, a meet-up and the replies.'],
+  ['18-meetup-picker','Suggest a meet-up','Three public places to pick from.'],
+  ['19-deposit-blocked','Deposit request blocked','A host asking for a deposit before a viewing can’t send it.']]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('flow').innerHTML=groups.map(g=>`<li><a href="#${g.id}">${esc(g.title)}</a></li>`).join('');
+document.getElementById('main').innerHTML=groups.map(g=>`
+<section class="band" id="${g.id}"><div class="wrap">
+ <div class="head"><div><h2>${esc(g.title)}</h2><p>${esc(g.body)}</p></div>
+  ${g.shots.length>3?`<div class="nav"><button type="button" data-dir="-1" aria-label="Previous screens">‹</button><button type="button" data-dir="1" aria-label="Next screens">›</button></div>`:''}</div>
+ <div class="row" tabindex="0" aria-label="${esc(g.title)} screens">${g.shots.map(([f,t,d,p])=>`
+  <figure><div class="phone"><img src="img/${f}.jpg" alt="${esc(t)} screen" loading="lazy"></div>
+  <figcaption>${p===1?'<span class="tag paid">Needs a pass</span>':p===0?'<span class="tag free">Free</span>':''}<b>${esc(t)}</b><span>${esc(d)}</span></figcaption></figure>`).join('')}</div>
+</div></section>`).join('');
+for(const b of document.querySelectorAll('.nav button'))b.addEventListener('click',()=>{const r=b.closest('.wrap').querySelector('.row');r.scrollBy({left:Number(b.dataset.dir)*r.clientWidth*.8})});
+for(const r of document.querySelectorAll('.row'))r.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();r.scrollBy({left:(e.key==='ArrowRight'?1:-1)*r.clientWidth*.8})}});
+}
+</script>
+</body>
+</html>

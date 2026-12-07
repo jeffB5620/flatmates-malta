@@ -1,18 +1,53 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, useFonts } from '@expo-google-fonts/inter';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { useEffect } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { colors, fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
+  const [loaded] = useFonts({ Fraunces_600SemiBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
+
+  useEffect(() => {
+    if (loaded) SplashScreen.hideAsync();
+  }, [loaded]);
+
+  if (!loaded) return null;
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <>
+      <StatusBar style="dark" />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.cream },
+          headerShadowVisible: false,
+          headerTintColor: colors.navy,
+          headerTitleStyle: { fontFamily: fonts.bodySemiBold, color: colors.navy },
+          headerBackButtonDisplayMode: 'minimal',
+          contentStyle: { backgroundColor: colors.cream },
+        }}
+      >
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding/role" options={{ title: '' }} />
+        <Stack.Screen name="onboarding/about" options={{ title: 'About you' }} />
+        <Stack.Screen name="onboarding/needs" options={{ title: 'What you need' }} />
+        <Stack.Screen name="onboarding/host" options={{ title: 'Your room' }} />
+        <Stack.Screen name="onboarding/living" options={{ title: 'Living together' }} />
+        <Stack.Screen name="onboarding/lifestyle" options={{ title: 'Your lifestyle' }} />
+        <Stack.Screen name="profile/[id]" options={{ title: '' }} />
+        <Stack.Screen name="pass" options={{ title: '', presentation: 'modal' }} />
+        <Stack.Screen name="host-pass" options={{ title: 'Host pass' }} />
+        <Stack.Screen name="chats" options={{ title: 'Messages' }} />
+        <Stack.Screen name="chat/[id]" options={{ title: '' }} />
+        <Stack.Screen
+          name="matches"
+          options={{ title: 'Your matches', headerBackVisible: false, gestureEnabled: false }}
+        />
+      </Stack>
+    </>
   );
 }
