@@ -6,6 +6,7 @@ import { MoveInDate } from '@/components/MoveInDate';
 import { Body, Button, Chip, ChipGroup, Field, Heading, Progress, Screen, Section } from '@/components/ui';
 import { AREAS, type Area, type Stay } from '@/features/matching/types';
 import { useDraft } from '@/features/profile/draft';
+import { useEditMode } from '@/features/profile/edit';
 import { addWeeks } from '@/lib/dates';
 import { space } from '@/theme';
 
@@ -29,6 +30,7 @@ function toNumber(t: string): number {
 export default function NeedsScreen() {
   const r = useDraft((s) => s.requirements);
   const setReq = useDraft((s) => s.setRequirements);
+  const { editing, saving, save } = useEditMode();
   const [flex, setFlex] = useState<(typeof FLEX)[number]['value']>('4');
 
   const toggleArea = (a: Area) =>
@@ -42,9 +44,15 @@ export default function NeedsScreen() {
 
   return (
     <Screen
-      footer={<Button title="Continue" disabled={!canContinue} onPress={() => router.push('/onboarding/living')} />}
+      footer={
+        editing ? (
+          <Button title={saving ? 'Saving…' : 'Save changes'} disabled={!canContinue || saving} onPress={save} />
+        ) : (
+          <Button title="Continue" disabled={!canContinue} onPress={() => router.push('/onboarding/living')} />
+        )
+      }
     >
-      <Progress step={3} total={5} />
+      {editing ? null : <Progress step={3} total={5} />}
       <Heading>What you need</Heading>
       <Body muted>These decide who you can match with, so be honest about your limits.</Body>
 

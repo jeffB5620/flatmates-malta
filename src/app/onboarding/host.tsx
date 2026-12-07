@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Body, Button, Chip, ChipGroup, Field, Heading, Progress, Screen, Section } from '@/components/ui';
 import { AREAS } from '@/features/matching/types';
 import { useDraft } from '@/features/profile/draft';
+import { useEditMode } from '@/features/profile/edit';
 import { MoveInDate } from '@/components/MoveInDate';
 import { space } from '@/theme';
 
@@ -28,8 +29,10 @@ const BILLS = [
 export default function HostScreen() {
   const h = useDraft((s) => s.host);
   const setHost = useDraft((s) => s.setHost);
-  const [livesThere, setLivesThere] = useState(false);
-  const [landlordOk, setLandlordOk] = useState(false);
+  const { editing, saving, save } = useEditMode();
+  // Already confirmed at sign-up when editing later.
+  const [livesThere, setLivesThere] = useState(editing && !!h.declaredAt);
+  const [landlordOk, setLandlordOk] = useState(editing && !!h.declaredAt);
 
   const canContinue =
     h.headline.trim().length > 0 && h.rentPerRoom > 0 && h.availableFrom !== '' && livesThere && landlordOk;
@@ -37,17 +40,28 @@ export default function HostScreen() {
   return (
     <Screen
       footer={
-        <Button
-          title="Continue"
-          disabled={!canContinue}
-          onPress={() => {
-            setHost({ declaredAt: new Date().toISOString() });
-            router.push('/onboarding/living');
-          }}
-        />
+        editing ? (
+          <Button
+            title={saving ? 'Saving…' : 'Save changes'}
+            disabled={!canContinue || saving}
+            onPress={() => {
+              setHost({ declaredAt: new Date().toISOString() });
+              void save();
+            }}
+          />
+        ) : (
+          <Button
+            title="Continue"
+            disabled={!canContinue}
+            onPress={() => {
+              setHost({ declaredAt: new Date().toISOString() });
+              router.push('/onboarding/living');
+            }}
+          />
+        )
       }
     >
-      <Progress step={3} total={5} />
+      {editing ? null : <Progress step={3} total={5} />}
       <Heading>Your room</Heading>
       <Body muted>
         These facts appear on your profile. Photos of the flat are never on your profile: you share them in a chat once

@@ -6,6 +6,7 @@ import { INTERESTS, QUESTIONS, type Question } from '@/features/matching/questio
 import type { Answer, Importance } from '@/features/matching/types';
 import { useAuth } from '@/features/auth/store';
 import { useDraft } from '@/features/profile/draft';
+import { useEditMode } from '@/features/profile/edit';
 import { finishOnboarding } from '@/features/profile/finish';
 import { colors, fonts, space } from '@/theme';
 
@@ -62,29 +63,38 @@ export default function LifestyleScreen() {
   const toggleInterest = useDraft((s) => s.toggleInterest);
   const isUnpaidHost = useDraft((s) => s.role === 'host' && !s.host.hasHostPass);
   const signedIn = useAuth((s) => s.account !== null);
+  const { editing, saving, save } = useEditMode();
   const answered = QUESTIONS.filter((q) => answers[q.id]).length;
   const done = answered === QUESTIONS.length;
 
   return (
     <Screen
       footer={
-        <Button
-          title={
-            done ? (isUnpaidHost ? 'Publish my room' : 'See my matches') : `${answered} of ${QUESTIONS.length} answered`
-          }
-          disabled={!done}
-          onPress={() => {
-            // Next: an account to save the profile to, then (for hosts) the host pass.
-            if (!signedIn) {
-              router.push('/account/create');
-              return;
+        editing ? (
+          <Button title={saving ? 'Saving…' : 'Save changes'} disabled={!done || saving} onPress={save} />
+        ) : (
+          <Button
+            title={
+              done
+                ? isUnpaidHost
+                  ? 'Publish my room'
+                  : 'See my matches'
+                : `${answered} of ${QUESTIONS.length} answered`
             }
-            void finishOnboarding();
-          }}
-        />
+            disabled={!done}
+            onPress={() => {
+              // Next: an account to save the profile to, then (for hosts) the host pass.
+              if (!signedIn) {
+                router.push('/account/create');
+                return;
+              }
+              void finishOnboarding();
+            }}
+          />
+        )
       }
     >
-      <Progress step={5} total={5} />
+      {editing ? null : <Progress step={5} total={5} />}
       <Heading>How you live</Heading>
       <Body muted>
         Pick the dot closest to you, then say how much it matters. Big differences on things that really matter show up

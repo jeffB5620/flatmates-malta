@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Body, Button, ChipGroup, Heading, Progress, Screen, Section } from '@/components/ui';
 import type { GenderPref } from '@/features/matching/types';
 import { useDraft } from '@/features/profile/draft';
+import { useEditMode } from '@/features/profile/edit';
 
 const GENDER_PREF = [
   { value: 'mixed', label: 'Mixed is fine' },
@@ -20,10 +21,19 @@ const yn = (b: boolean) => (b ? 'yes' : 'no');
 export default function LivingScreen() {
   const r = useDraft((s) => s.requirements);
   const setReq = useDraft((s) => s.setRequirements);
+  const { editing, saving, save } = useEditMode();
 
   return (
-    <Screen footer={<Button title="Continue" onPress={() => router.push('/onboarding/lifestyle')} />}>
-      <Progress step={4} total={5} />
+    <Screen
+      footer={
+        editing ? (
+          <Button title={saving ? 'Saving…' : 'Save changes'} disabled={saving} onPress={save} />
+        ) : (
+          <Button title="Continue" onPress={() => router.push('/onboarding/lifestyle')} />
+        )
+      }
+    >
+      {editing ? null : <Progress step={4} total={5} />}
       <Heading>Living together</Heading>
       <Body muted>Dealbreakers work both ways: you only see people who are fine with you too.</Body>
 

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Body, Button, ChipGroup, Field, Heading, Progress, Screen, Section } from '@/components/ui';
 import type { Gender } from '@/features/matching/types';
 import { useDraft } from '@/features/profile/draft';
+import { useEditMode } from '@/features/profile/edit';
 import { ageFrom, birthDateToInput, formatBirthDateInput, parseBirthDate } from '@/lib/dates';
 
 const GENDERS = [
@@ -14,6 +15,7 @@ const GENDERS = [
 
 export default function AboutScreen() {
   const d = useDraft();
+  const { editing, saving, save } = useEditMode();
   // What's typed stays as typed; the draft holds the ISO date once it's a real one.
   const [dobText, setDobText] = useState(birthDateToInput(d.birthDate));
   const age = d.birthDate ? ageFrom(d.birthDate) : null;
@@ -24,14 +26,18 @@ export default function AboutScreen() {
   return (
     <Screen
       footer={
-        <Button
-          title="Continue"
-          disabled={!canContinue}
-          onPress={() => router.push(d.role === 'host' ? '/onboarding/host' : '/onboarding/needs')}
-        />
+        editing ? (
+          <Button title={saving ? 'Saving…' : 'Save changes'} disabled={!canContinue || saving} onPress={save} />
+        ) : (
+          <Button
+            title="Continue"
+            disabled={!canContinue}
+            onPress={() => router.push(d.role === 'host' ? '/onboarding/host' : '/onboarding/needs')}
+          />
+        )
       }
     >
-      <Progress step={2} total={5} />
+      {editing ? null : <Progress step={2} total={5} />}
       <Heading>About you</Heading>
       <Body muted>Only your first name is shown to other people.</Body>
       <Field

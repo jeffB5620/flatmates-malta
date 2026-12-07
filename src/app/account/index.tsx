@@ -5,8 +5,83 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Body, Button, Card, Heading, Label, Screen } from '@/components/ui';
 import { deleteAccount, signOut } from '@/features/auth/api';
 import { useAuth } from '@/features/auth/store';
+import { QUESTIONS } from '@/features/matching/questions';
 import { useDraft } from '@/features/profile/draft';
+import { editHref } from '@/features/profile/edit';
+import { ageFrom, formatDate } from '@/lib/dates';
 import { colors, fonts, space } from '@/theme';
+
+/** One tappable line in "Your profile": what it is, and a short reminder of what you said. */
+function EditRow({
+  title,
+  summary,
+  href,
+  last,
+}: {
+  title: string;
+  summary: string;
+  href: Parameters<typeof router.push>[0];
+  /** The bottom row has no divider under it. */
+  last?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint="Opens it for editing"
+      onPress={() => router.push(href)}
+      style={({ pressed }) => [styles.row, last && { borderBottomWidth: 0 }, pressed && { opacity: 0.6 }]}
+    >
+      <View style={styles.rowText}>
+        <Text style={styles.rowTitle}>{title}</Text>
+        {summary ? <Text style={styles.rowSummary}>{summary}</Text> : null}
+      </View>
+      <Text style={styles.chevron} accessibilityElementsHidden importantForAccessibility="no">
+        ›
+      </Text>
+    </Pressable>
+  );
+}
+
+function ProfileRows() {
+  const d = useDraft();
+  const r = d.requirements;
+  const yesNo = (b: boolean) => (b ? 'yes' : 'no');
+  const answered = QUESTIONS.filter((q) => d.answers[q.id]).length;
+  const about = [d.firstName, d.birthDate ? String(ageFrom(d.birthDate)) : '', d.occupation].filter(Boolean).join(', ');
+  const needs = [
+    `€${r.budgetMin}–${r.budgetMax}`,
+    r.areas.length ? r.areas.join(', ') : 'anywhere',
+    r.moveInEarliest ? `from ${formatDate(r.moveInEarliest)}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const room = [
+    d.host.area,
+    `€${d.host.rentPerRoom} a room`,
+    d.host.availableFrom ? `from ${formatDate(d.host.availableFrom)}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const living = `Smoker: ${yesNo(r.smoker)} · Pet: ${yesNo(r.hasPet)}`;
+
+  return (
+    <Card style={styles.rows}>
+      <EditRow title="About you" summary={about} href={editHref('about')} />
+      {d.role === 'host' ? (
+        <EditRow title="Your room" summary={room} href={editHref('host')} />
+      ) : (
+        <EditRow title="What you need" summary={needs} href={editHref('needs')} />
+      )}
+      <EditRow title="Living together" summary={living} href={editHref('living')} />
+      <EditRow
+        title="How you live"
+        summary={`${answered} of ${QUESTIONS.length} answered${d.interests.length ? ` · ${d.interests.length} interests` : ''}`}
+        href={editHref('lifestyle')}
+        last
+      />
+    </Card>
+  );
+}
 
 const PROVIDER_LABEL = { email: 'email and password', apple: 'Apple', google: 'Google' } as const;
 
@@ -66,6 +141,9 @@ export default function AccountScreen() {
         {account?.demo && <Text style={styles.demo}>Demo account, kept on this phone only.</Text>}
       </Card>
 
+      <Label>Your profile</Label>
+      <ProfileRows />
+
       {account && !account.demo && (
         <Button title="Your photos" variant="secondary" onPress={() => router.push('/account/photos')} />
       )}
@@ -96,5 +174,19 @@ const styles = StyleSheet.create({
   email: { fontFamily: fonts.body, fontSize: 16, color: colors.ink },
   demo: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
   danger: { gap: space.sm, marginTop: space.lg },
+  rows: { paddingVertical: 0, paddingHorizontal: 0, gap: 0 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingVertical: space.md,
+    paddingHorizontal: space.lg,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+  },
+  rowText: { flex: 1, gap: 2 },
+  rowTitle: { fontFamily: fonts.bodySemiBold, fontSize: 17, color: colors.navy },
+  rowSummary: { fontFamily: fonts.body, fontSize: 15, color: colors.muted },
+  chevron: { fontFamily: fonts.body, fontSize: 26, color: colors.muted },
   deleteText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.terracotta },
 });
