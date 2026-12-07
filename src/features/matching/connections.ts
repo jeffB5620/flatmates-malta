@@ -59,9 +59,17 @@ export function useShowInterest(onMatch?: (profileId: string) => void) {
 async function saveInterest(profileId: string) {
   const account = useAuth.getState().account;
   if (!supabase || !account || account.demo) return;
-  const { error } = await supabase
+  // Insert, or switch an earlier answer to Interested. (Not upsert: that rewrites the ids, which is refused.)
+  let { error } = await supabase
     .from('interests')
-    .upsert({ from_id: account.id, to_id: profileId, status: 'interested' });
+    .insert({ from_id: account.id, to_id: profileId, status: 'interested' });
+  if (error?.code === '23505') {
+    ({ error } = await supabase
+      .from('interests')
+      .update({ status: 'interested' })
+      .eq('from_id', account.id)
+      .eq('to_id', profileId));
+  }
   if (error) {
     useDraft.getState().set({ interestedIds: useDraft.getState().interestedIds.filter((id) => id !== profileId) });
     Alert.alert('Not sent', `Your Interested didn’t go through (${error.message}). Try again.`);

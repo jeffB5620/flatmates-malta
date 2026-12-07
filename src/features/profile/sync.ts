@@ -18,11 +18,21 @@ export async function saveMyProfile(): Promise<void> {
   if (!supabase || !userId) return;
   const { profile, host } = draftToRows(useDraft.getState(), userId);
 
-  const saved = await supabase.from('profiles').upsert(profile);
+  // Insert the first time, update after that. (Not upsert: an upsert also rewrites the id,
+  // and nobody is allowed to change an id, so it is refused.)
+  const { id, ...profileFields } = profile;
+  const existing = await supabase.from('profiles').select('id').eq('id', id).maybeSingle();
+  const saved = existing.data
+    ? await supabase.from('profiles').update(profileFields).eq('id', id)
+    : await supabase.from('profiles').insert(profile);
   if (saved.error) throw new Error(`Your profile couldn’t be saved (${saved.error.message}).`);
 
   if (host) {
-    const room = await supabase.from('host_details').upsert(host);
+    const { profile_id, ...hostFields } = host;
+    const hasRoom = await supabase.from('host_details').select('profile_id').eq('profile_id', profile_id).maybeSingle();
+    const room = hasRoom.data
+      ? await supabase.from('host_details').update(hostFields).eq('profile_id', profile_id)
+      : await supabase.from('host_details').insert(host);
     if (room.error) throw new Error(`Your room couldn’t be saved (${room.error.message}).`);
   } else {
     // Switched from host to seeker: take the room down.
