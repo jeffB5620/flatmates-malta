@@ -33,7 +33,7 @@
         {
           "backgroundColor": "#14294B",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 140
         }
       ],
       "expo-apple-authentication",
