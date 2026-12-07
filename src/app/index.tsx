@@ -1,6 +1,6 @@
 import { Redirect, router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui';
@@ -17,27 +17,30 @@ export default function Welcome() {
   return (
     <SafeAreaView style={styles.screen}>
       {focused && <StatusBar style="light" />}
-      <View style={styles.top}>
-        <Text style={styles.kicker}>Moving to Malta?</Text>
-        <Text style={styles.title}>Find flatmates you’ll actually get on with.</Text>
-        <Text style={styles.body}>
-          Tell us your budget, where you want to live and how you like to live. We’ll show you the people who fit, and
-          the people who already have a room.
-        </Text>
-      </View>
-      <View style={styles.bottom}>
-        <Button title="Get started" onPress={() => router.push('/onboarding/role')} />
-        <Text style={styles.small}>Free to sign up and see who fits you.</Text>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/sign-in')} hitSlop={8}>
-          <Text style={styles.signIn}>I already have an account</Text>
-        </Pressable>
-      </View>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.top}>
+          <Text style={styles.kicker}>Moving to Malta?</Text>
+          <Text style={styles.title}>Find flatmates you’ll actually get on with.</Text>
+          <Text style={styles.body}>
+            Tell us your budget, where you want to live and how you like to live. We’ll show you the people who fit, and
+            the people who already have a room.
+          </Text>
+        </View>
+        <View style={styles.bottom}>
+          <Button title="Get started" onPress={() => router.push('/onboarding/role')} />
+          <Text style={styles.small}>Free to sign up and see who fits you.</Text>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/sign-in')} hitSlop={8}>
+            <Text style={styles.signIn}>I already have an account</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.navy, padding: space.lg, justifyContent: 'space-between' },
+  screen: { flex: 1, backgroundColor: colors.navy },
+  content: { flexGrow: 1, padding: space.lg, justifyContent: 'space-between', gap: space.xl },
   top: { marginTop: space.xxl, gap: space.md },
   kicker: {
     fontFamily: fonts.bodySemiBold,
