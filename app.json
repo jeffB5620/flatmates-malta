@@ -8,10 +8,12 @@
     "scheme": "flatmatesmalta",
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "com.jeffbuttigieg.flatmates",
       "icon": "./assets/expo.icon",
       "usesAppleSignIn": true
     },
     "android": {
+      "package": "com.jeffbuttigieg.flatmates",
       "adaptiveIcon": {
         "backgroundColor": "#14294B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -42,7 +44,8 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "./plugins/withSceneLifecycle"
     ],
     "experiments": {
       "typedRoutes": true,
