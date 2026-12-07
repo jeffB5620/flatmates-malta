@@ -1,8 +1,12 @@
 -- Initial schema for the flatmate-matching app (spec v1, 7 Dec 2026).
 -- For a Supabase project owned directly (EU region), not Lovable Cloud.
--- Not yet applied anywhere: apply with `supabase db push` once the project exists.
+-- Run once in the Supabase SQL Editor (or with `supabase db push`).
+--
+-- Security model: row level security decides which ROWS someone can see or change;
+-- column grants (at the end) decide which COLUMNS they can write. Columns set only by
+-- the server (verified_at, approved, hidden, confirmed referee answers, passes) can't be
+-- written from the app at all.
 
-create extension if not exists pgcrypto;
 
 -- Enums ------------------------------------------------------------------
 create type user_role as enum ('seeker', 'host');
@@ -266,10 +270,13 @@ create policy interests_received on interests for select to authenticated
 create policy blocks_own on blocks for all to authenticated
   using (blocker_id = auth.uid()) with check (blocker_id = auth.uid());
 
+-- Members and people invited (not yet accepted) can see the chat.
+-- Chats and memberships are created by a server function once two people are connected (built with chat).
 create policy chats_read on chats for select to authenticated
-  using (is_chat_member(id, auth.uid()) or exists (select 1 from chat_members m where m.chat_id = id and m.profile_id = auth.uid()));
+  using (exists (select 1 from chat_members m where m.chat_id = chats.id and m.profile_id = auth.uid()));
 create policy chat_members_read on chat_members for select to authenticated
   using (is_chat_member(chat_id, auth.uid()) or profile_id = auth.uid());
+-- Accept an invite or leave a chat (only accepted_at and left_at can be written, see grants).
 create policy chat_members_accept on chat_members for update to authenticated
   using (profile_id = auth.uid()) with check (profile_id = auth.uid());
 
@@ -283,16 +290,23 @@ create policy messages_send on messages for insert to authenticated
 -- public_references view, which leaves out the referee's email and form token.
 -- The view runs with its owner's rights (no security_invoker), so it is not
 -- limited by the owner-only policy on the base table.
-create policy references_owner on profile_references for all to authenticated
-  using (profile_id = auth.uid()) with check (profile_id = auth.uid());
-create view public_references as
+-- Only the referee's own answers (through the emailed form, handled on the server) can
+-- make a reference "confirmed"; the owner can't set that status themselves.
+create policy references_owner_read on profile_references for select to authenticated
+  using (profile_id = auth.uid());
+create policy references_owner_insert on profile_references for insert to authenticated
+  with check (profile_id = auth.uid() and status in ('requested', 'uploaded'));
+create policy references_owner_update on profile_references for update to authenticated
+  using (profile_id = auth.uid())
+  with check (profile_id = auth.uid() and status in ('requested', 'uploaded', 'hidden'));
+create policy references_owner_delete on profile_references for delete to authenticated
+  using (profile_id = auth.uid());
+create view public_references with (security_invoker = false) as
   select r.id, r.profile_id, r.referee_name, r.relation, r.status, r.place, r.period, r.paid_on_time,
          r.good_condition, r.would_again, r.comment, r.letter_path, r.confirmed_at
   from profile_references r
   where r.status in ('confirmed', 'uploaded')
     and not is_blocked_between(auth.uid(), r.profile_id);
-revoke all on public_references from anon;
-grant select on public_references to authenticated;
 
 create policy reports_create on reports for insert to authenticated
   with check (reporter_id = auth.uid());
@@ -313,18 +327,80 @@ create policy referrals_read_own on agent_referrals for select to authenticated
 insert into storage.buckets (id, name, public) values ('profile-photos', 'profile-photos', false)
 on conflict (id) do nothing;
 
-create function can_see_photos_of(viewer uuid, owner uuid) returns boolean
+-- Takes the folder name as text: a file outside a '<uuid>/' folder must not make the check error.
+create function can_see_photos_of(viewer uuid, owner_folder text) returns boolean
 language sql stable security definer set search_path = public as $$
-  select viewer = owner
-      or (has_active_pass(viewer)
-          and exists (select 1 from connections c where c.user_id = viewer and c.other_id = owner)
-          and not is_blocked_between(viewer, owner));
+  select case
+    when viewer is null or owner_folder is null then false
+    when owner_folder = viewer::text then true
+    when owner_folder !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then false
+    else has_active_pass(viewer)
+         and exists (select 1 from connections c where c.user_id = viewer and c.other_id = owner_folder::uuid)
+         and not is_blocked_between(viewer, owner_folder::uuid)
+  end;
 $$;
 
 create policy profile_photos_files_read on storage.objects for select to authenticated
   using (bucket_id = 'profile-photos'
-         and can_see_photos_of(auth.uid(), ((storage.foldername(name))[1])::uuid));
+         and can_see_photos_of(auth.uid(), (storage.foldername(name))[1]));
 create policy profile_photos_files_write on storage.objects for insert to authenticated
   with check (bucket_id = 'profile-photos' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy profile_photos_files_delete on storage.objects for delete to authenticated
   using (bucket_id = 'profile-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Who can write which columns -------------------------------------------------
+-- Start from nothing, then allow only what the app needs. Anyone not signed in gets nothing.
+revoke all on all tables in schema public from anon, authenticated;
+
+grant select on profiles, profile_photos, host_details, interests, connections, blocks, chats, chat_members,
+  messages, profile_references, public_references, passes, agent_referrals to authenticated;
+
+-- Profiles: not verified_at, video_intro_path, created_at (server only).
+grant insert (id, role, first_name, birth_date, gender, occupation, nationality, languages, bio, interests,
+  budget_min, budget_max, areas, move_in_earliest, move_in_latest, stay, gender_pref, smoker, ok_with_smokers,
+  has_pet, ok_with_pets, answers) on profiles to authenticated;
+grant update (role, first_name, birth_date, gender, occupation, nationality, languages, bio, interests,
+  budget_min, budget_max, areas, move_in_earliest, move_in_latest, stay, gender_pref, smoker, ok_with_smokers,
+  has_pet, ok_with_pets, answers, last_active_at) on profiles to authenticated;
+
+-- Photos: not "approved" (set by moderation).
+grant insert (profile_id, storage_path, blurhash, position) on profile_photos to authenticated;
+grant update (position) on profile_photos to authenticated;
+grant delete on profile_photos to authenticated;
+
+-- Host listing: not share_slug (made on the server).
+grant insert (profile_id, headline, area, rooms_free, rent_per_room, bills_included, available_from,
+  min_stay_months, current_flatmates, lives_in_flat_declared_at, landlord_permission_declared_at)
+  on host_details to authenticated;
+grant update (headline, area, rooms_free, rent_per_room, bills_included, available_from, min_stay_months,
+  current_flatmates, lives_in_flat_declared_at, landlord_permission_declared_at) on host_details to authenticated;
+grant delete on host_details to authenticated;
+
+grant insert (from_id, to_id, status) on interests to authenticated;
+grant update (status) on interests to authenticated;
+grant delete on interests to authenticated;
+
+grant insert (blocker_id, blocked_id) on blocks to authenticated;
+grant delete on blocks to authenticated;
+
+-- Only accept an invite or leave: never move yourself into another chat.
+grant update (accepted_at, left_at) on chat_members to authenticated;
+
+-- Messages: not "hidden" (set by moderation and the scam check).
+grant insert (chat_id, sender_id, kind, body, payload) on messages to authenticated;
+
+-- References: not the referee's answers, confirmed_at or form_token.
+grant insert (profile_id, referee_name, referee_email, relation, status, place, period, letter_path)
+  on profile_references to authenticated;
+grant update (referee_name, referee_email, relation, status, place, period, letter_path)
+  on profile_references to authenticated;
+grant delete on profile_references to authenticated;
+
+grant insert (reporter_id, reported_id, message_id, reason, details) on reports to authenticated;
+grant insert (requested_by, chat_id, details, consented_at) on agent_referrals to authenticated;
+
+-- Helper functions: callable by signed-in people (the policies above use them), not by anyone else.
+revoke execute on function has_active_pass(uuid), is_blocked_between(uuid, uuid), is_chat_member(uuid, uuid),
+  can_see_photos_of(uuid, text) from public, anon;
+grant execute on function has_active_pass(uuid), is_blocked_between(uuid, uuid), is_chat_member(uuid, uuid),
+  can_see_photos_of(uuid, text) to authenticated, service_role;
