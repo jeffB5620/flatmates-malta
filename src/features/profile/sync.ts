@@ -76,10 +76,11 @@ export async function loadMyProfile(): Promise<'none' | 'complete' | 'needsHostP
 /**
  * Checks for active passes, so a pass bought on another phone (or added for testing) shows up
  * without signing in again. Only ever turns a pass on: the phone's demo purchase stays until payments are live.
+ * Returns the kinds of active pass found ('seeker_pass', 'host_pass').
  */
-export async function refreshMyPasses(): Promise<void> {
+export async function refreshMyPasses(): Promise<string[]> {
   const userId = signedInUserId();
-  if (!supabase || !userId) return;
+  if (!supabase || !userId) return [];
   const nowIso = new Date().toISOString();
   const { data, error } = await supabase
     .from('passes')
@@ -87,11 +88,12 @@ export async function refreshMyPasses(): Promise<void> {
     .eq('profile_id', userId)
     .lte('starts_at', nowIso)
     .gte('ends_at', nowIso);
-  if (error || !data.length) return;
+  if (error || !data.length) return [];
   const draft = useDraft.getState();
   const kinds = data.map((r) => r.kind as string);
   draft.set({
     hasPass: true,
     host: { ...draft.host, hasHostPass: draft.host.hasHostPass || kinds.includes('host_pass') },
   });
+  return kinds;
 }

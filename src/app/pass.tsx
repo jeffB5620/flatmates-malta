@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import type { PurchasesStoreProduct } from 'react-native-purchases';
 
 import { Body, Button, Card, Heading, Screen } from '@/components/ui';
+import { PRICES } from '@/features/payments/prices';
+import { buyPass, loadPassProduct, paymentsLive, waitForPass } from '@/features/payments/purchases';
 import { useDraft } from '@/features/profile/draft';
 import { colors, fonts, space } from '@/theme';
-import { PRICES } from '@/features/payments/prices';
 
 type Kind = 'seeker' | 'host';
 
@@ -36,24 +39,127 @@ const CONTENT: Record<
   },
 };
 
-// Payments (App Store / Google Play through RevenueCat) are not connected yet.
-// The button unlocks the pass on this phone only, so the paid screens can be tried.
+const STORE = Platform.OS === 'android' ? 'Google Play' : 'the App Store';
+
+// With a real account and a store key, the button takes a real payment (see features/payments).
+// Demo accounts, or a phone without the key, get the old demo button that unlocks this phone only.
 export function PassView({ kind }: { kind: Kind }) {
   const hasPass = useDraft((s) => (kind === 'host' ? s.host.hasHostPass : s.hasPass));
   const set = useDraft((s) => s.set);
   const setHost = useDraft((s) => s.setHost);
   const c = CONTENT[kind];
+  const live = paymentsLive();
 
-  const unlock = () => {
-    set({ hasPass: true });
+  const [product, setProduct] = useState<PurchasesStoreProduct | null>(null);
+  const [loading, setLoading] = useState(live);
+  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState(false);
+
+  const loadProduct = () => {
+    setLoading(true);
+    void loadPassProduct(kind).then((p) => {
+      setProduct(p);
+      setLoading(false);
+    });
+  };
+  useEffect(() => {
+    if (!live || hasPass) return;
+    let current = true;
+    void loadPassProduct(kind).then((p) => {
+      if (!current) return;
+      setProduct(p);
+      setLoading(false);
+    });
+    return () => {
+      current = false;
+    };
+  }, [live, hasPass, kind]);
+
+  const afterPaid = () => {
     if (kind === 'host') {
-      setHost({ hasHostPass: true });
       set({ onboarded: true });
       router.replace('/matches');
     } else {
       router.back();
     }
   };
+
+  const unlockDemo = () => {
+    set({ hasPass: true });
+    if (kind === 'host') setHost({ hasHostPass: true });
+    afterPaid();
+  };
+
+  const pay = async () => {
+    if (!product || busy) return;
+    setBusy(true);
+    try {
+      const result = await buyPass(kind, product);
+      if (result === 'active') afterPaid();
+      else if (result === 'pending') setPending(true);
+    } catch (e) {
+      Alert.alert('Payment didn’t go through', e instanceof Error ? e.message : 'Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const checkAgain = async () => {
+    setBusy(true);
+    const result = await waitForPass(kind, 3);
+    setBusy(false);
+    if (result === 'active') afterPaid();
+    else Alert.alert('Not there yet', 'Your payment is safe. Your pass appears as soon as the store confirms it.');
+  };
+
+  const price = product?.priceString ?? PRICES[kind].label;
+  const payTitle = busy
+    ? 'Waiting for the store…'
+    : kind === 'host'
+      ? `Pay ${price} and publish my room`
+      : `Unlock for ${price}`;
+
+  const liveFooter = pending ? (
+    <View style={{ gap: space.sm }}>
+      <Text style={styles.note}>
+        Payment received. Your pass appears in a minute or two, as soon as {STORE} confirms it.
+      </Text>
+      <Button title={busy ? 'Checking…' : 'Check again'} onPress={() => void checkAgain()} />
+    </View>
+  ) : !loading && !product ? (
+    <View style={{ gap: space.sm }}>
+      <Text style={styles.note}>We couldn’t reach {STORE}. Check your connection and try again.</Text>
+      <Button title="Try again" onPress={loadProduct} />
+    </View>
+  ) : (
+    <View style={{ gap: space.sm }}>
+      <Button title={loading ? 'Loading…' : payTitle} disabled={loading || busy} onPress={() => void pay()} />
+      <Text style={styles.small}>
+        {PRICES[kind].founding ? 'Founding member price. ' : ''}One payment for three months, no subscription. Paid
+        through {STORE}.
+      </Text>
+      <Pressable onPress={() => void checkAgain()} disabled={busy} hitSlop={8}>
+        <Text style={styles.link}>Already paid? Check again</Text>
+      </Pressable>
+    </View>
+  );
+
+  const demoFooter = (
+    <View style={{ gap: space.sm }}>
+      <Button
+        title={
+          kind === 'host'
+            ? `Pay ${PRICES.host.label} and publish my room (demo)`
+            : `Unlock for ${PRICES.seeker.label} (demo)`
+        }
+        onPress={unlockDemo}
+      />
+      <Text style={styles.small}>
+        {PRICES[kind].founding ? 'Founding member price. ' : ''}One payment for three months, no subscription. Payments
+        aren’t connected on this account, so this is free for now.
+      </Text>
+    </View>
+  );
 
   return (
     <Screen
@@ -63,21 +169,10 @@ export function PassView({ kind }: { kind: Kind }) {
             title="Back to my matches"
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/matches'))}
           />
+        ) : live ? (
+          liveFooter
         ) : (
-          <View style={{ gap: space.sm }}>
-            <Button
-              title={
-                kind === 'host'
-                  ? `Pay ${PRICES.host.label} and publish my room (demo)`
-                  : `Unlock for ${PRICES.seeker.label} (demo)`
-              }
-              onPress={unlock}
-            />
-            <Text style={styles.small}>
-              {PRICES[kind].founding ? 'Founding member price. ' : ''}One payment for three months, no subscription.
-              Payments aren’t connected yet, so this is free for now.
-            </Text>
-          </View>
+          demoFooter
         )
       }
     >
@@ -132,4 +227,6 @@ const styles = StyleSheet.create({
   rowTitle: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.navy },
   rowText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.muted },
   small: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.muted, textAlign: 'center' },
+  note: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.navy, textAlign: 'center' },
+  link: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.navy, textAlign: 'center' },
 });
