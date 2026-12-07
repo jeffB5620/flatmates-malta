@@ -3,11 +3,14 @@
 
 import { QUESTIONS } from './questions.ts';
 import type { Answer, Importance, Match, Profile, Stay } from './types.ts';
+import { daysBetween, formatDate, monthOf } from '../../lib/dates.ts';
 
 const WEIGHT: Record<Importance, number> = { low: 1, medium: 2, high: 3 };
 const STAY_MAX_MONTHS: Record<Stay, number> = { under6: 5, '6to12': 12, over12: 36 };
 const INACTIVE_DAYS = 14;
 const DAY_MS = 86_400_000;
+/** Move-in dates this many days apart (in the same month or the next) get a note on the match. */
+const DATE_GAP_NOTE_DAYS = 7;
 
 function acceptsGender(viewer: Profile, other: Profile): boolean {
   const pref = viewer.requirements.genderPref;
@@ -27,7 +30,8 @@ function seekerFitsHost(seeker: Profile, host: Profile): boolean {
   const r = seeker.requirements;
   if (r.budgetMax < h.rentPerRoom) return false;
   if (r.areas.length > 0 && !r.areas.includes(h.area)) return false;
-  if (h.availableFrom > r.moveInLatest) return false;
+  // By month: a later day in the same month still matches (one of them can stay somewhere else in between).
+  if (monthOf(h.availableFrom) > monthOf(r.moveInLatest)) return false;
   if (STAY_MAX_MONTHS[r.stay] < h.minStayMonths) return false;
   return true;
 }
@@ -37,7 +41,10 @@ function seekersFit(a: Profile, b: Profile): boolean {
   const rb = b.requirements;
   if (ra.budgetMin > rb.budgetMax || rb.budgetMin > ra.budgetMax) return false;
   if (ra.areas.length > 0 && rb.areas.length > 0 && !ra.areas.some((x) => rb.areas.includes(x))) return false;
-  if (ra.moveInEarliest > rb.moveInLatest || rb.moveInEarliest > ra.moveInLatest) return false;
+  // By month, as for hosts: different days in the same month still match.
+  if (monthOf(ra.moveInEarliest) > monthOf(rb.moveInLatest) || monthOf(rb.moveInEarliest) > monthOf(ra.moveInLatest)) {
+    return false;
+  }
   return true;
 }
 
@@ -82,6 +89,14 @@ export function scorePair(viewer: Profile, other: Profile): Omit<Match, 'profile
         `${q.title}: you said “${side(a, q.left, q.right)}”, ${other.firstName} said “${side(b, q.left, q.right)}”`,
       );
     }
+  }
+
+  const mine = moveInDate(viewer);
+  const theirs = moveInDate(other);
+  if (mine && theirs && Math.abs(daysBetween(mine, theirs)) >= DATE_GAP_NOTE_DAYS) {
+    warnings.push(
+      `Dates: you from ${formatDate(mine)}, ${other.firstName} from ${formatDate(theirs)}. One of you may need somewhere to stay in between.`,
+    );
   }
 
   const base = weights === 0 ? 0 : (total / weights) * 95;

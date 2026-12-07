@@ -2,10 +2,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { MoveInDate } from '@/components/MoveInDate';
 import { Body, Button, Chip, ChipGroup, Field, Heading, Progress, Screen, Section } from '@/components/ui';
 import { AREAS, type Area, type Stay } from '@/features/matching/types';
 import { useDraft } from '@/features/profile/draft';
-import { addWeeks, upcomingMonths } from '@/lib/dates';
+import { addWeeks } from '@/lib/dates';
 import { space } from '@/theme';
 
 const STAYS = [
@@ -29,7 +30,6 @@ export default function NeedsScreen() {
   const r = useDraft((s) => s.requirements);
   const setReq = useDraft((s) => s.setRequirements);
   const [flex, setFlex] = useState<(typeof FLEX)[number]['value']>('4');
-  const months = upcomingMonths(6);
 
   const toggleArea = (a: Area) =>
     setReq({ areas: r.areas.includes(a) ? r.areas.filter((x) => x !== a) : [...r.areas, a] });
@@ -79,9 +79,7 @@ export default function NeedsScreen() {
         </View>
       </Section>
 
-      <Section title="Move in from">
-        <ChipGroup options={months} value={r.moveInEarliest || undefined} onChange={(v) => pickMonth(v)} />
-      </Section>
+      <MoveInDate title="Move in from" value={r.moveInEarliest} onChange={(v) => pickMonth(v)} />
 
       <Section title="How flexible is that date?">
         <ChipGroup

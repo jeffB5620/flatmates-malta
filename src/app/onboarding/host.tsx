@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { Body, Button, Chip, ChipGroup, Field, Heading, Progress, Screen, Section } from '@/components/ui';
 import { AREAS } from '@/features/matching/types';
 import { useDraft } from '@/features/profile/draft';
-import { upcomingMonths } from '@/lib/dates';
+import { MoveInDate } from '@/components/MoveInDate';
 import { space } from '@/theme';
 
 const ROOMS = [
@@ -30,7 +30,6 @@ export default function HostScreen() {
   const setHost = useDraft((s) => s.setHost);
   const [livesThere, setLivesThere] = useState(false);
   const [landlordOk, setLandlordOk] = useState(false);
-  const months = upcomingMonths(6);
 
   const canContinue =
     h.headline.trim().length > 0 && h.rentPerRoom > 0 && h.availableFrom !== '' && livesThere && landlordOk;
@@ -96,13 +95,11 @@ export default function HostScreen() {
         onChange={(v) => setHost({ billsIncluded: v === 'yes' })}
       />
 
-      <Section title="Available from">
-        <ChipGroup
-          options={months}
-          value={h.availableFrom || undefined}
-          onChange={(availableFrom) => setHost({ availableFrom })}
-        />
-      </Section>
+      <MoveInDate
+        title="Available from"
+        value={h.availableFrom}
+        onChange={(availableFrom) => setHost({ availableFrom })}
+      />
 
       <Section title="Minimum stay">
         <ChipGroup

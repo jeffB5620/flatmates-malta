@@ -19,6 +19,33 @@ export function addWeeks(isoDate: string, weeks: number): string {
   return iso(d);
 }
 
+/** "2027-03" from "2027-03-15": the month part, for matching people by month. */
+export function monthOf(isoDate: string): string {
+  return isoDate.slice(0, 7);
+}
+
+/** Number of days in the month of an ISO date. */
+export function daysInMonth(isoDate: string): number {
+  const [y, m] = isoDate.split('-').map(Number);
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+/** Day of the month of an ISO date (15 for "2027-03-15"). */
+export function dayOf(isoDate: string): number {
+  return Number(isoDate.slice(8, 10)) || 1;
+}
+
+/** The same month on `day`, kept within the month (31 in February becomes the 28th or 29th). */
+export function withDay(isoDate: string, day: number): string {
+  const d = Math.min(Math.max(1, Math.floor(day) || 1), daysInMonth(isoDate));
+  return `${monthOf(isoDate)}-${String(d).padStart(2, '0')}`;
+}
+
+/** Whole days from one ISO date to another (negative if `to` is earlier). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
 /** "1 Mar 2027" from "2027-03-01". */
 export function formatDate(isoDate: string): string {
   if (!isoDate) return '';

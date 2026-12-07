@@ -191,3 +191,29 @@ describe('rankMatches', () => {
     );
   });
 });
+
+describe('move-in dates match by month', () => {
+  it('matches seekers moving in on different days of the same month', () => {
+    // a: 1 Jan to 1 Feb. b: from 25 Feb. February overlaps, so they still match.
+    const b = person('b', {}, { moveInEarliest: '2027-02-25', moveInLatest: '2027-03-25' });
+    assert.equal(passesFilters(person('a'), b), true);
+  });
+
+  it('still keeps apart seekers whose months don’t overlap', () => {
+    const b = person('b', {}, { moveInEarliest: '2027-03-25', moveInLatest: '2027-04-25' });
+    assert.equal(passesFilters(person('a'), b), false);
+  });
+
+  it('matches a room free later in the seeker’s last month', () => {
+    assert.equal(passesFilters(person('a'), host('h', { availableFrom: '2027-02-20' })), true);
+    assert.equal(passesFilters(person('a'), host('h', { availableFrom: '2027-03-01' })), false);
+  });
+
+  it('notes dates a week or more apart', () => {
+    const later = person('b', { firstName: 'Bea' }, { moveInEarliest: '2027-01-20', moveInLatest: '2027-02-20' });
+    const { warnings } = scorePair(person('a'), later);
+    assert.ok(warnings.some((w) => w.startsWith('Dates: you from 1 Jan 2027, Bea from 20 Jan 2027')));
+    const close = person('c', {}, { moveInEarliest: '2027-01-05', moveInLatest: '2027-02-05' });
+    assert.ok(!scorePair(person('a'), close).warnings.some((w) => w.startsWith('Dates')));
+  });
+});
