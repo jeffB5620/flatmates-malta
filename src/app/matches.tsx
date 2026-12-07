@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlurredAvatar, BlurredPhotoStrip } from '@/components/BlurredPhotos';
 import { Badge, Body, Button, Card } from '@/components/ui';
 import { useAuth } from '@/features/auth/store';
-import { demoOpening, unreadCount, useChat } from '@/features/chat/store';
+import { threadOf, unreadCount, useChat } from '@/features/chat/store';
 import { useConnectionState, useMatchedIds, useShowInterest } from '@/features/matching/connections';
 import { rankMatches } from '@/features/matching/engine';
 import type { Match } from '@/features/matching/types';
@@ -134,7 +134,7 @@ function MessagesLink() {
   const { open } = useMatchedIds();
   const threads = useChat((s) => s.threads);
   const readAt = useChat((s) => s.readAt);
-  const unread = open.reduce((n, id) => n + unreadCount(threads[id] ?? demoOpening(id), readAt[id]), 0);
+  const unread = open.reduce((n, id) => n + unreadCount(threadOf(threads, id), readAt[id]), 0);
   return (
     <Pressable
       accessibilityRole="button"

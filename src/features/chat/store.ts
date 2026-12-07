@@ -5,8 +5,9 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { demoProfiles } from '@/data/demoProfiles';
 import type { Area } from '@/features/matching/types';
 
-// Messages between two connected people, saved on the phone for the demo.
-// With the backend this becomes the `messages` table plus Supabase Realtime.
+// Messages between two connected people, keyed by the other person's profile id.
+// Demo people's chats live only on the phone. Real chats are loaded from the `messages` table and kept
+// up to date by Supabase Realtime (see remote.ts); this store is the phone's copy of them.
 
 export type PlaceCard = {
   area: Area;
@@ -28,7 +29,14 @@ export type Message = {
   text?: string;
   place?: PlaceCard;
   meetUp?: MeetUp;
+  /** Your own message that the safety check stopped: the other person never sees it. */
+  hidden?: boolean;
+  /** Still being sent. */
+  pending?: boolean;
 };
+
+/** Demo people have made-up opening messages; real people start with an empty chat. */
+export const isDemoId = (profileId: string) => profileId.startsWith('demo-');
 
 type State = {
   threads: Record<string, Message[]>;
@@ -39,6 +47,12 @@ type State = {
 type Actions = {
   send: (threadId: string, m: Omit<Message, 'id' | 'at' | 'from'>) => void;
   receive: (threadId: string, m: Omit<Message, 'id' | 'at' | 'from'>) => void;
+  /** Real chats: put in the messages loaded from the server. */
+  replaceThread: (threadId: string, messages: Message[]) => void;
+  /** Real chats: add a message, or update one with the same id. Keeps the thread in time order. */
+  upsertMessage: (threadId: string, m: Message, replacesId?: string) => void;
+  removeMessage: (threadId: string, id: string) => void;
+  clearThread: (threadId: string) => void;
   markRead: (threadId: string) => void;
   reset: () => void;
 };
@@ -125,6 +139,18 @@ export const useChat = create<State & Actions>()(
         const theirs: Message = { ...m, id: newId(), at: new Date().toISOString(), from: 'them' };
         set({ threads: { ...get().threads, [threadId]: [...current, theirs] } });
       },
+      replaceThread: (threadId, messages) => set({ threads: { ...get().threads, [threadId]: messages } }),
+      upsertMessage: (threadId, m, replacesId) => {
+        const current = (get().threads[threadId] ?? []).filter((x) => x.id !== m.id && x.id !== replacesId);
+        const next = [...current, m].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+        set({ threads: { ...get().threads, [threadId]: next } });
+      },
+      removeMessage: (threadId, id) =>
+        set({ threads: { ...get().threads, [threadId]: (get().threads[threadId] ?? []).filter((x) => x.id !== id) } }),
+      clearThread: (threadId) => {
+        const { [threadId]: _gone, ...rest } = get().threads;
+        set({ threads: rest });
+      },
       markRead: (threadId) => set({ readAt: { ...get().readAt, [threadId]: new Date().toISOString() } }),
       reset: () => set({ threads: {}, readAt: {} }),
     }),
@@ -132,10 +158,15 @@ export const useChat = create<State & Actions>()(
   ),
 );
 
-/** Messages in a thread, falling back to the demo opening before anything is sent. */
+/** Messages in a thread. Demo people start with their made-up opening; real chats start empty. */
+export function threadOf(threads: Record<string, Message[]>, threadId: string): Message[] {
+  return threads[threadId] ?? (isDemoId(threadId) ? demoOpening(threadId) : EMPTY);
+}
+const EMPTY: Message[] = [];
+
 export function useThread(threadId: string): Message[] {
   const saved = useChat((s) => s.threads[threadId]);
-  return saved ?? demoOpening(threadId);
+  return saved ?? (isDemoId(threadId) ? demoOpening(threadId) : EMPTY);
 }
 
 export function unreadCount(messages: Message[], readAt: string | undefined): number {

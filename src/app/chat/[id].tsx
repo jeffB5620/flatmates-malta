@@ -17,6 +17,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BlurredAvatar } from '@/components/BlurredPhotos';
 import { Body } from '@/components/ui';
 import { checkOutgoing } from '@/features/chat/safety';
+import { blockPerson, isRealChat, loadThread, REPORT_REASONS, reportPerson, sendMessage } from '@/features/chat/remote';
 import { type Message, type MeetUp, type PlaceCard, useChat, useThread } from '@/features/chat/store';
 import { useConnectionState } from '@/features/matching/connections';
 import { usePerson } from '@/features/people/store';
@@ -108,10 +109,14 @@ function MeetUpView({ meetUp, mine }: { meetUp: MeetUp; mine: boolean }) {
   );
 }
 
-function Bubble({ m }: { m: Message }) {
+function Bubble({ m, onReport }: { m: Message; onReport: (messageId: string) => void }) {
   const mine = m.from === 'me';
   return (
-    <View style={[styles.line, mine ? styles.lineMine : styles.lineTheirs]}>
+    <Pressable
+      onLongPress={mine ? undefined : () => onReport(m.id)}
+      accessibilityHint={mine ? undefined : 'Long press to report this message'}
+      style={[styles.line, mine ? styles.lineMine : styles.lineTheirs, m.pending && { opacity: 0.6 }]}
+    >
       {m.place ? (
         <PlaceView place={m.place} mine={mine} />
       ) : m.meetUp ? (
@@ -121,8 +126,14 @@ function Bubble({ m }: { m: Message }) {
           <Text style={[styles.bubbleText, mine && { color: colors.white }]}>{m.text}</Text>
         </View>
       )}
-      <Text style={[styles.time, mine && { textAlign: 'right' }]}>{timeLabel(m.at)}</Text>
-    </View>
+      {m.hidden ? (
+        <Text style={[styles.time, styles.notDelivered]}>
+          Not delivered: asking for money before a viewing in person isn’t allowed.
+        </Text>
+      ) : (
+        <Text style={[styles.time, mine && { textAlign: 'right' }]}>{m.pending ? 'Sending…' : timeLabel(m.at)}</Text>
+      )}
+    </Pressable>
   );
 }
 
@@ -131,7 +142,7 @@ export default function ChatScreen() {
   const p = usePerson(id);
   const state = useConnectionState(id);
   const messages = useThread(id);
-  const send = useChat((s) => s.send);
+  const send = (m: Parameters<typeof sendMessage>[1]) => void sendMessage(id, m);
   const markRead = useChat((s) => s.markRead);
   const draft = useDraft();
   const viewerIsHost = draft.role === 'host';
@@ -139,9 +150,21 @@ export default function ChatScreen() {
   const list = useRef<FlatList<Message>>(null);
   const insets = useSafeAreaInsets();
 
+  const [openError, setOpenError] = useState<string | null>(null);
+
   useEffect(() => {
     markRead(id);
   }, [id, markRead, messages.length]);
+
+  // Real chats: open (or find) the chat on the server and load its messages.
+  useEffect(() => {
+    if (state !== 'connected' || !isRealChat(id)) return;
+    let active = true;
+    loadThread(id).catch((e: unknown) => active && setOpenError(e instanceof Error ? e.message : 'Try again.'));
+    return () => {
+      active = false;
+    };
+  }, [id, state]);
 
   if (!p || state !== 'connected') {
     return (
@@ -153,6 +176,52 @@ export default function ChatScreen() {
     );
   }
 
+  const name = p.firstName;
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/chats'));
+
+  const confirmBlock = () =>
+    Alert.alert(`Block ${name}?`, 'You won’t see each other again and this chat closes. They aren’t told.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Block',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await blockPerson(id);
+            leave();
+          } catch (e) {
+            Alert.alert('Not blocked', e instanceof Error ? e.message : 'Try again.');
+          }
+        },
+      },
+    ]);
+
+  const report = (messageId?: string) =>
+    Alert.alert(messageId ? 'Report this message' : `Report ${name}`, 'What’s wrong? Our team looks at every report.', [
+      ...REPORT_REASONS.map((reason) => ({
+        text: reason,
+        onPress: async () => {
+          try {
+            await reportPerson(id, reason, messageId);
+            Alert.alert('Thanks for telling us', `Do you also want to block ${name}?`, [
+              { text: 'Not now', style: 'cancel' },
+              { text: `Block ${name}`, style: 'destructive', onPress: confirmBlock },
+            ]);
+          } catch (e) {
+            Alert.alert('Not reported', e instanceof Error ? e.message : 'Try again.');
+          }
+        },
+      })),
+      { text: 'Cancel', style: 'cancel' as const },
+    ]);
+
+  const openSafety = () =>
+    Alert.alert(name, undefined, [
+      { text: `Report ${name}`, onPress: () => report() },
+      { text: `Block ${name}`, style: 'destructive', onPress: confirmBlock },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+
   const submit = () => {
     const body = text.trim();
     if (!body) return;
@@ -161,7 +230,7 @@ export default function ChatScreen() {
       Alert.alert('Message not sent', check.reason);
       return;
     }
-    send(id, { text: body });
+    send({ text: body });
     setText('');
   };
 
@@ -171,7 +240,7 @@ export default function ChatScreen() {
           {
             text: 'Show my flat',
             onPress: () =>
-              send(id, {
+              send({
                 place: {
                   area: draft.host.area,
                   rent: draft.host.rentPerRoom,
@@ -191,7 +260,7 @@ export default function ChatScreen() {
         text: 'Suggest a meet-up',
         onPress: () =>
           Alert.alert('Suggest a meet-up', 'Pick a public place to meet first.', [
-            ...MEET_UP_OPTIONS.map((o) => ({ text: `${o.when}: ${o.place}`, onPress: () => send(id, { meetUp: o }) })),
+            ...MEET_UP_OPTIONS.map((o) => ({ text: `${o.when}: ${o.place}`, onPress: () => send({ meetUp: o }) })),
             { text: 'Cancel', style: 'cancel' as const },
           ]),
       },
@@ -214,6 +283,16 @@ export default function ChatScreen() {
               <Text style={styles.headerName}>{p.firstName}</Text>
             </Pressable>
           ),
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Report or block ${p.firstName}`}
+              hitSlop={8}
+              onPress={openSafety}
+            >
+              <Text style={styles.more}>•••</Text>
+            </Pressable>
+          ),
         }}
       />
       <KeyboardAvoidingView
@@ -229,13 +308,14 @@ export default function ChatScreen() {
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
           ListHeaderComponent={
             <View style={styles.tip}>
+              {openError ? <Text style={[styles.tipText, styles.openError]}>{openError}</Text> : null}
               <Text style={styles.tipText}>
                 You matched with {p.firstName}. Keep chatting here until you’ve met, meet somewhere public first, and
                 never pay anything before seeing the room in person.
               </Text>
             </View>
           }
-          renderItem={({ item }) => <Bubble m={item} />}
+          renderItem={({ item }) => <Bubble m={item} onReport={report} />}
         />
         <View style={styles.composer}>
           <Pressable
@@ -283,6 +363,9 @@ const styles = StyleSheet.create({
   bubbleMine: { backgroundColor: colors.navy, borderBottomRightRadius: 6 },
   bubbleTheirs: { backgroundColor: colors.white, borderBottomLeftRadius: 6, borderWidth: 1, borderColor: colors.line },
   bubbleText: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: colors.ink },
+  notDelivered: { color: colors.terracotta, textAlign: 'right' },
+  more: { fontFamily: fonts.bodySemiBold, fontSize: 18, color: colors.navy, paddingHorizontal: 4 },
+  openError: { color: colors.terracotta, marginBottom: space.xs },
   time: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, paddingHorizontal: 4 },
   card: { width: 270, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1 },
   cardMine: { backgroundColor: colors.white, borderColor: colors.navy },

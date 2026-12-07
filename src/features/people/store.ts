@@ -16,7 +16,10 @@ type PeopleState = {
   incomingIds: string[];
   loading: boolean;
   error: string | null;
+  /** People you blocked on this phone, kept out even before the server list reloads. */
+  hiddenIds: string[];
   refresh: () => Promise<void>;
+  hide: (id: string) => void;
 };
 
 function realUserId(): string | null {
@@ -28,12 +31,20 @@ function demoState() {
   return { people: demoProfiles(), incomingIds: [...DEMO_INTERESTED_IN_YOU], loading: false, error: null };
 }
 
-export const usePeople = create<PeopleState>()((set) => ({
+const without = (people: Profile[], hiddenIds: string[]) => people.filter((p) => !hiddenIds.includes(p.id));
+
+export const usePeople = create<PeopleState>()((set, get) => ({
   ...demoState(),
+  hiddenIds: [],
+  hide: (id) => {
+    const hiddenIds = [...get().hiddenIds, id];
+    set({ hiddenIds, people: without(get().people, hiddenIds) });
+  },
   refresh: async () => {
     const me = realUserId();
     if (!supabase || !me) {
-      set(demoState());
+      const demo = demoState();
+      set({ ...demo, people: without(demo.people, get().hiddenIds) });
       return;
     }
     set({ loading: true, error: null });
@@ -54,7 +65,11 @@ export const usePeople = create<PeopleState>()((set) => ({
     const people = (profiles.data as ProfileRow[])
       .map((row) => rowToProfile(row, hostById.get(row.id) ?? null, photos.data as PhotoRow[], now))
       .filter((p): p is Profile => p !== null);
-    set({ people, incomingIds: (incoming.data ?? []).map((r) => r.from_id as string), loading: false });
+    set({
+      people: without(people, get().hiddenIds),
+      incomingIds: (incoming.data ?? []).map((r) => r.from_id as string),
+      loading: false,
+    });
   },
 }));
 
@@ -72,6 +87,7 @@ export function usePerson(id: string | undefined): Profile | undefined {
 export function usePeopleLoader() {
   const accountId = useAuth((s) => s.account?.id ?? null);
   useEffect(() => {
+    usePeople.setState({ hiddenIds: [] });
     void usePeople.getState().refresh();
   }, [accountId]);
 }

@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
 import { useAuthListener } from '@/features/auth/store';
+import { useChatSync } from '@/features/chat/remote';
 import { usePeopleLoader } from '@/features/people/store';
 import { colors, fonts } from '@/theme';
 
@@ -15,6 +16,7 @@ export default function RootLayout() {
   const [loaded] = useFonts({ Fraunces_600SemiBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
   useAuthListener();
   usePeopleLoader();
+  useChatSync();
 
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync();

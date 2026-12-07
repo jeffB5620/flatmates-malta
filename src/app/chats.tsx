@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BlurredAvatar } from '@/components/BlurredPhotos';
 import { Body, Button } from '@/components/ui';
-import { demoOpening, unreadCount, useChat } from '@/features/chat/store';
+import { threadOf, unreadCount, useChat } from '@/features/chat/store';
 import { useMatchedIds } from '@/features/matching/connections';
 import { usePeople } from '@/features/people/store';
 import { timeLabel } from '@/lib/dates';
@@ -25,12 +25,13 @@ export default function ChatsScreen() {
   const rows = open
     .map((id) => {
       const p = people.find((x) => x.id === id);
-      const messages = threads[id] ?? demoOpening(id);
+      const messages = threadOf(threads, id);
       const last = messages[messages.length - 1];
-      return p && last ? { p, last, unread: unreadCount(messages, readAt[id]) } : null;
+      return p ? { p, last, unread: unreadCount(messages, readAt[id]) } : null;
     })
     .filter((r) => r !== null)
-    .sort((a, b) => (a.last.at < b.last.at ? 1 : -1));
+    // Newest first; new matches you haven't messaged yet go on top.
+    .sort((a, b) => ((a.last?.at ?? '9') < (b.last?.at ?? '9') ? 1 : -1));
 
   return (
     <SafeAreaView style={styles.screen} edges={['bottom']}>
@@ -73,12 +74,13 @@ export default function ChatsScreen() {
                   {p.firstName}
                   {p.host ? <Text style={styles.hostTag}> · has a room</Text> : null}
                 </Text>
-                <Text style={styles.time}>{timeLabel(last.at)}</Text>
+                {last ? <Text style={styles.time}>{timeLabel(last.at)}</Text> : null}
               </View>
               <View style={styles.rowTop}>
                 <Text style={[styles.preview, unread > 0 && styles.previewUnread]} numberOfLines={1}>
-                  {last.from === 'me' ? 'You: ' : ''}
-                  {preview(last.text, !!last.place, !!last.meetUp)}
+                  {last
+                    ? `${last.from === 'me' ? 'You: ' : ''}${preview(last.text, !!last.place, !!last.meetUp)}`
+                    : 'New match. Say hello!'}
                 </Text>
                 {unread > 0 ? (
                   <View style={styles.badge}>
