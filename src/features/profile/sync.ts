@@ -72,3 +72,26 @@ export async function loadMyProfile(): Promise<'none' | 'complete' | 'needsHostP
   });
   return needsHostPass ? 'needsHostPass' : 'complete';
 }
+
+/**
+ * Checks for active passes, so a pass bought on another phone (or added for testing) shows up
+ * without signing in again. Only ever turns a pass on: the phone's demo purchase stays until payments are live.
+ */
+export async function refreshMyPasses(): Promise<void> {
+  const userId = signedInUserId();
+  if (!supabase || !userId) return;
+  const nowIso = new Date().toISOString();
+  const { data, error } = await supabase
+    .from('passes')
+    .select('kind')
+    .eq('profile_id', userId)
+    .lte('starts_at', nowIso)
+    .gte('ends_at', nowIso);
+  if (error || !data.length) return;
+  const draft = useDraft.getState();
+  const kinds = data.map((r) => r.kind as string);
+  draft.set({
+    hasPass: true,
+    host: { ...draft.host, hasHostPass: draft.host.hasHostPass || kinds.includes('host_pass') },
+  });
+}

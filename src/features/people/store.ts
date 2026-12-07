@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { DEMO_INTERESTED_IN_YOU, demoProfiles } from '@/data/demoProfiles';
 import { useAuth } from '@/features/auth/store';
 import type { Profile } from '@/features/matching/types';
+import { refreshMyPasses } from '@/features/profile/sync';
 import { rowToProfile, type HostRow, type PhotoRow, type ProfileRow } from '@/features/profile/rows';
 import { supabase } from '@/lib/supabase';
 
@@ -89,5 +90,6 @@ export function usePeopleLoader() {
   useEffect(() => {
     usePeople.setState({ hiddenIds: [] });
     void usePeople.getState().refresh();
+    void refreshMyPasses();
   }, [accountId]);
 }
