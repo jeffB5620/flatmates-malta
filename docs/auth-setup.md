@@ -18,8 +18,13 @@ The app asks for a 6-digit code instead of opening a link, so change two email t
 - **Confirm signup**: replace the link with `Your code is {{ .Token }}`
 - **Reset password**: replace the link with `Your code is {{ .Token }}`
 
-Before launch, set up a custom SMTP sender (Authentication → SMTP). Supabase's built-in sender
-allows only a few emails an hour.
+Supabase won't let the templates be edited until a custom SMTP sender is connected
+(Authentication → SMTP; its built-in sender also allows only a few emails an hour).
+
+**Status (7 Dec 2026):** "Confirm email" is switched **off** for development, so new accounts work
+without an email and password reset doesn't work yet. **Before launch:** connect an SMTP sender
+(for example Resend, with a domain for the app), change both templates to `{{ .Token }}`, and switch
+"Confirm email" back **on**.
 
 ## 3. Sign in with Apple
 
