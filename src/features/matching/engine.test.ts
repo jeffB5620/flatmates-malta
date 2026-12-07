@@ -42,7 +42,11 @@ function person(id: string, over: Partial<Profile> = {}, req: Partial<Profile['r
   };
 }
 
-function host(id: string, over: Partial<NonNullable<Profile['host']>> = {}, req: Partial<Profile['requirements']> = {}) {
+function host(
+  id: string,
+  over: Partial<NonNullable<Profile['host']>> = {},
+  req: Partial<Profile['requirements']> = {},
+) {
   return person(
     id,
     {
@@ -178,10 +182,7 @@ describe('rankMatches', () => {
   it('orders equal scores by the sooner move-in date', () => {
     const list = rankMatches(
       viewer,
-      [
-        person('later', {}, { moveInEarliest: '2027-01-20' }),
-        person('sooner', {}, { moveInEarliest: '2027-01-05' }),
-      ],
+      [person('later', {}, { moveInEarliest: '2027-01-20' }), person('sooner', {}, { moveInEarliest: '2027-01-05' })],
       NOW,
     );
     assert.deepEqual(

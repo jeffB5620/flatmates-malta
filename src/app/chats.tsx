@@ -4,9 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BlurredAvatar } from '@/components/BlurredPhotos';
 import { Body, Button } from '@/components/ui';
-import { demoProfiles } from '@/data/demoProfiles';
 import { demoOpening, unreadCount, useChat } from '@/features/chat/store';
 import { useMatchedIds } from '@/features/matching/connections';
+import { usePeople } from '@/features/people/store';
 import { timeLabel } from '@/lib/dates';
 import { colors, fonts, radius, space } from '@/theme';
 
@@ -20,7 +20,7 @@ export default function ChatsScreen() {
   const { open, locked } = useMatchedIds();
   const threads = useChat((s) => s.threads);
   const readAt = useChat((s) => s.readAt);
-  const people = demoProfiles();
+  const people = usePeople((s) => s.people);
 
   const rows = open
     .map((id) => {

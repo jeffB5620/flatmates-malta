@@ -36,7 +36,18 @@ export default function HostScreen() {
     h.headline.trim().length > 0 && h.rentPerRoom > 0 && h.availableFrom !== '' && livesThere && landlordOk;
 
   return (
-    <Screen footer={<Button title="Continue" disabled={!canContinue} onPress={() => router.push('/onboarding/living')} />}>
+    <Screen
+      footer={
+        <Button
+          title="Continue"
+          disabled={!canContinue}
+          onPress={() => {
+            setHost({ declaredAt: new Date().toISOString() });
+            router.push('/onboarding/living');
+          }}
+        />
+      }
+    >
       <Progress step={3} total={5} />
       <Heading>Your room</Heading>
       <Body muted>
@@ -63,7 +74,11 @@ export default function HostScreen() {
       </Section>
 
       <Section title="Rooms free">
-        <ChipGroup options={ROOMS} value={String(h.roomsFree) as '1'} onChange={(v) => setHost({ roomsFree: Number(v) })} />
+        <ChipGroup
+          options={ROOMS}
+          value={String(h.roomsFree) as '1'}
+          onChange={(v) => setHost({ roomsFree: Number(v) })}
+        />
       </Section>
 
       <Field
@@ -75,10 +90,18 @@ export default function HostScreen() {
         }}
         keyboardType="number-pad"
       />
-      <ChipGroup options={BILLS} value={h.billsIncluded ? 'yes' : 'no'} onChange={(v) => setHost({ billsIncluded: v === 'yes' })} />
+      <ChipGroup
+        options={BILLS}
+        value={h.billsIncluded ? 'yes' : 'no'}
+        onChange={(v) => setHost({ billsIncluded: v === 'yes' })}
+      />
 
       <Section title="Available from">
-        <ChipGroup options={months} value={h.availableFrom || undefined} onChange={(availableFrom) => setHost({ availableFrom })} />
+        <ChipGroup
+          options={months}
+          value={h.availableFrom || undefined}
+          onChange={(availableFrom) => setHost({ availableFrom })}
+        />
       </Section>
 
       <Section title="Minimum stay">

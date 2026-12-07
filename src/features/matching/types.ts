@@ -62,6 +62,8 @@ export type HostDetails = {
   availableFrom: string;
   minStayMonths: number;
   hasHostPass: boolean;
+  /** When the host confirmed they live in the flat and the landlord allows sharing (ISO timestamp). */
+  declaredAt?: string;
   /** Blurhash previews of the room photos. The photos themselves open only in chat. */
   roomPhotoHashes?: string[];
 };

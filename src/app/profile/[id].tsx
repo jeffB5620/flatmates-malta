@@ -4,11 +4,11 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { BlurredPhotoStrip, OpenPhotos } from '@/components/BlurredPhotos';
 import { Badge, Body, Button, Card, Heading, Screen, Section } from '@/components/ui';
-import { demoProfiles } from '@/data/demoProfiles';
 import { useConnectionState, useShowInterest } from '@/features/matching/connections';
 import { scorePair } from '@/features/matching/engine';
 import { QUESTIONS } from '@/features/matching/questions';
 import type { Answer, Profile, Stay } from '@/features/matching/types';
+import { findPerson, usePerson } from '@/features/people/store';
 import { draftToProfile, useDraft } from '@/features/profile/draft';
 import { formatDate } from '@/lib/dates';
 import { colors, fonts, radius, space } from '@/theme';
@@ -83,10 +83,10 @@ export default function ProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const draft = useDraft();
   const viewer = useMemo(() => draftToProfile(draft), [draft]);
-  const p: Profile | undefined = useMemo(() => demoProfiles().find((x) => x.id === id), [id]);
+  const p: Profile | undefined = usePerson(id);
   const state = useConnectionState(id);
   const showInterest = useShowInterest((pid) => {
-    const name = demoProfiles().find((x) => x.id === pid)?.firstName;
+    const name = findPerson(pid)?.firstName;
     const hasPass = useDraft.getState().hasPass;
     Alert.alert(
       'It’s a match',

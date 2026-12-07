@@ -1,0 +1,77 @@
+import { useEffect } from 'react';
+import { create } from 'zustand';
+
+import { DEMO_INTERESTED_IN_YOU, demoProfiles } from '@/data/demoProfiles';
+import { useAuth } from '@/features/auth/store';
+import type { Profile } from '@/features/matching/types';
+import { rowToProfile, type HostRow, type PhotoRow, type ProfileRow } from '@/features/profile/rows';
+import { supabase } from '@/lib/supabase';
+
+// Everyone the app can show you, and who has said Interested in you.
+// With a real account these come from Supabase; otherwise (no backend, or a demo account) from the demo people.
+
+type PeopleState = {
+  people: Profile[];
+  /** Ids of people who said Interested in you. Interested back makes a match. */
+  incomingIds: string[];
+  loading: boolean;
+  error: string | null;
+  refresh: () => Promise<void>;
+};
+
+function realUserId(): string | null {
+  const account = useAuth.getState().account;
+  return supabase && account && !account.demo ? account.id : null;
+}
+
+function demoState() {
+  return { people: demoProfiles(), incomingIds: [...DEMO_INTERESTED_IN_YOU], loading: false, error: null };
+}
+
+export const usePeople = create<PeopleState>()((set) => ({
+  ...demoState(),
+  refresh: async () => {
+    const me = realUserId();
+    if (!supabase || !me) {
+      set(demoState());
+      return;
+    }
+    set({ loading: true, error: null });
+    // Row level security already hides blocked people, unpaid or unverified rooms, and unapproved photos.
+    const [profiles, hosts, photos, incoming] = await Promise.all([
+      supabase.from('profiles').select('*').neq('id', me).order('last_active_at', { ascending: false }).limit(500),
+      supabase.from('host_details').select('*').neq('profile_id', me),
+      supabase.from('profile_photos').select('profile_id, blurhash, position').eq('approved', true),
+      supabase.from('interests').select('from_id').eq('to_id', me).eq('status', 'interested'),
+    ]);
+    const failed = profiles.error ?? hosts.error ?? photos.error ?? incoming.error;
+    if (failed) {
+      set({ loading: false, error: `People couldn’t be loaded (${failed.message}).` });
+      return;
+    }
+    const hostById = new Map((hosts.data as HostRow[]).map((h) => [h.profile_id, h]));
+    const now = new Date();
+    const people = (profiles.data as ProfileRow[])
+      .map((row) => rowToProfile(row, hostById.get(row.id) ?? null, photos.data as PhotoRow[], now))
+      .filter((p): p is Profile => p !== null);
+    set({ people, incomingIds: (incoming.data ?? []).map((r) => r.from_id as string), loading: false });
+  },
+}));
+
+/** Someone the app has loaded, by id. */
+export function findPerson(id: string | undefined): Profile | undefined {
+  return id ? usePeople.getState().people.find((p) => p.id === id) : undefined;
+}
+
+/** Hook version of findPerson, so screens update when people load. */
+export function usePerson(id: string | undefined): Profile | undefined {
+  return usePeople((s) => (id ? s.people.find((p) => p.id === id) : undefined));
+}
+
+/** Reloads people whenever you sign in, sign out or switch accounts. */
+export function usePeopleLoader() {
+  const accountId = useAuth((s) => s.account?.id ?? null);
+  useEffect(() => {
+    void usePeople.getState().refresh();
+  }, [accountId]);
+}

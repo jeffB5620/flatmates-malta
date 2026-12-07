@@ -66,6 +66,9 @@ export default function AccountScreen() {
         {account?.demo && <Text style={styles.demo}>Demo account, kept on this phone only.</Text>}
       </Card>
 
+      {account && !account.demo && (
+        <Button title="Your photos" variant="secondary" onPress={() => router.push('/account/photos')} />
+      )}
       <Button title="Sign out" variant="secondary" disabled={busy} onPress={confirmSignOut} />
 
       <View style={styles.danger}>

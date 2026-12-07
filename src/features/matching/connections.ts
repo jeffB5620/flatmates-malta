@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
-import { DEMO_INTERESTED_IN_YOU } from '@/data/demoProfiles';
+import { useAuth } from '@/features/auth/store';
+import { usePeople } from '@/features/people/store';
 import { FREE_INTERESTED_LIMIT, useDraft } from '@/features/profile/draft';
+import { supabase } from '@/lib/supabase';
 
 /**
  * none: you haven't said Interested. waiting: you have, they haven't (yet).
@@ -12,12 +14,13 @@ import { FREE_INTERESTED_LIMIT, useDraft } from '@/features/profile/draft';
 export type ConnectionState = 'none' | 'waiting' | 'locked' | 'connected';
 
 // Two people are connected once both said Interested. Until then photos stay blurred,
-// the flat stays hidden and there is no chat. Demo version of the `connections` view.
+// the flat stays hidden and there is no chat. Mirrors the `connections` view in the database.
 export function useConnectionState(profileId: string): ConnectionState {
   const mine = useDraft((s) => s.interestedIds.includes(profileId));
   const hasPass = useDraft((s) => s.hasPass);
+  const theirs = usePeople((s) => s.incomingIds.includes(profileId));
   if (!mine) return 'none';
-  if (!DEMO_INTERESTED_IN_YOU.includes(profileId)) return 'waiting';
+  if (!theirs) return 'waiting';
   return hasPass ? 'connected' : 'locked';
 }
 
@@ -25,7 +28,8 @@ export function useConnectionState(profileId: string): ConnectionState {
 export function useMatchedIds(): { open: string[]; locked: string[] } {
   const interestedIds = useDraft((s) => s.interestedIds);
   const hasPass = useDraft((s) => s.hasPass);
-  const matched = interestedIds.filter((id) => DEMO_INTERESTED_IN_YOU.includes(id));
+  const incomingIds = usePeople((s) => s.incomingIds);
+  const matched = interestedIds.filter((id) => incomingIds.includes(id));
   return hasPass ? { open: matched, locked: [] } : { open: [], locked: matched };
 }
 
@@ -46,6 +50,20 @@ export function useShowInterest(onMatch?: (profileId: string) => void) {
       return;
     }
     markInterested(profileId);
-    if (DEMO_INTERESTED_IN_YOU.includes(profileId)) onMatch?.(profileId);
+    void saveInterest(profileId);
+    if (usePeople.getState().incomingIds.includes(profileId)) onMatch?.(profileId);
   };
+}
+
+/** Records the Interested on the server, so the other person sees it. Undone on the phone if it fails. */
+async function saveInterest(profileId: string) {
+  const account = useAuth.getState().account;
+  if (!supabase || !account || account.demo) return;
+  const { error } = await supabase
+    .from('interests')
+    .upsert({ from_id: account.id, to_id: profileId, status: 'interested' });
+  if (error) {
+    useDraft.getState().set({ interestedIds: useDraft.getState().interestedIds.filter((id) => id !== profileId) });
+    Alert.alert('Not sent', `Your Interested didn’t go through (${error.message}). Try again.`);
+  }
 }

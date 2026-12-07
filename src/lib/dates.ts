@@ -33,3 +33,37 @@ export function timeLabel(iso: string, now: Date = new Date()): string {
     ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
     : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
+
+/** Whole years between an ISO birth date and `now`. */
+export function ageFrom(birthDate: string, now: Date = new Date()): number {
+  if (!birthDate) return 0;
+  const [y, m, d] = birthDate.split('-').map(Number);
+  let age = now.getUTCFullYear() - y;
+  if (now.getUTCMonth() + 1 < m || (now.getUTCMonth() + 1 === m && now.getUTCDate() < d)) age--;
+  return age;
+}
+
+/** As someone types digits, shows them as "DD / MM / YYYY". */
+export function formatBirthDateInput(text: string): string {
+  const digits = text.replace(/\D/g, '').slice(0, 8);
+  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 8)].filter(Boolean).join(' / ');
+}
+
+/** "DD / MM / YYYY" (any separators) to an ISO date, or '' if it isn't a real date. */
+export function parseBirthDate(text: string): string {
+  const digits = text.replace(/\D/g, '');
+  if (digits.length !== 8) return '';
+  const d = Number(digits.slice(0, 2));
+  const m = Number(digits.slice(2, 4));
+  const y = Number(digits.slice(4, 8));
+  const date = new Date(Date.UTC(y, m - 1, d));
+  if (y < 1900 || date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return '';
+  return iso(date);
+}
+
+/** "DD / MM / YYYY" from an ISO date, for showing a saved birth date in the field. */
+export function birthDateToInput(isoDate: string): string {
+  if (!isoDate) return '';
+  const [y, m, d] = isoDate.split('-');
+  return `${d} / ${m} / ${y}`;
+}

@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
 import { useAuthListener } from '@/features/auth/store';
+import { usePeopleLoader } from '@/features/people/store';
 import { colors, fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -13,6 +14,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [loaded] = useFonts({ Fraunces_600SemiBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
   useAuthListener();
+  usePeopleLoader();
 
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync();
@@ -45,6 +47,7 @@ export default function RootLayout() {
         <Stack.Screen name="account/reset" options={{ title: '' }} />
         <Stack.Screen name="account/code" options={{ title: '' }} />
         <Stack.Screen name="account/index" options={{ title: 'Account' }} />
+        <Stack.Screen name="account/photos" options={{ title: 'Photos' }} />
         <Stack.Screen name="profile/[id]" options={{ title: '' }} />
         <Stack.Screen name="pass" options={{ title: '', presentation: 'modal' }} />
         <Stack.Screen name="host-pass" options={{ title: 'Host pass' }} />

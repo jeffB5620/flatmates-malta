@@ -7,8 +7,16 @@ import { useDraft } from '@/features/profile/draft';
 import { colors, fonts, radius, space } from '@/theme';
 
 const OPTIONS: { role: Role; title: string; text: string }[] = [
-  { role: 'seeker', title: 'I’m looking for a flat with others', text: 'I don’t have a place yet and want to find one with people who suit me.' },
-  { role: 'host', title: 'I have a room to fill', text: 'I live in a flat and I am looking for a flatmate to move in.' },
+  {
+    role: 'seeker',
+    title: 'I’m looking for a flat with others',
+    text: 'I don’t have a place yet and want to find one with people who suit me.',
+  },
+  {
+    role: 'host',
+    title: 'I have a room to fill',
+    text: 'I live in a flat and I am looking for a flatmate to move in.',
+  },
 ];
 
 export default function RoleScreen() {

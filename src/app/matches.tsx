@@ -5,13 +5,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BlurredAvatar, BlurredPhotoStrip } from '@/components/BlurredPhotos';
 import { Badge, Body, Button, Card } from '@/components/ui';
-import { demoProfiles } from '@/data/demoProfiles';
+import { useAuth } from '@/features/auth/store';
 import { demoOpening, unreadCount, useChat } from '@/features/chat/store';
 import { useConnectionState, useMatchedIds, useShowInterest } from '@/features/matching/connections';
 import { rankMatches } from '@/features/matching/engine';
 import type { Match } from '@/features/matching/types';
+import { findPerson, usePeople } from '@/features/people/store';
 import { draftToProfile, useDraft } from '@/features/profile/draft';
 import { formatDate } from '@/lib/dates';
+import { isBackendConfigured } from '@/lib/supabase';
 import { colors, fonts, radius, space } from '@/theme';
 
 function MatchCard({ m, onInterested, onSkip }: { m: Match; onInterested: () => void; onSkip: () => void }) {
@@ -155,16 +157,18 @@ export default function MatchesScreen() {
   const draft = useDraft();
   const [skipped, setSkipped] = useState<string[]>([]);
   const matched = useMatchedIds();
+  const people = usePeople((s) => s.people);
+  const usingDemoPeople = useAuth((s) => !isBackendConfigured || !s.account || s.account.demo);
 
   const matches = useMemo(
-    () => rankMatches(draftToProfile(draft), demoProfiles()).filter((m) => !skipped.includes(m.profile.id)),
+    () => rankMatches(draftToProfile(draft), people).filter((m) => !skipped.includes(m.profile.id)),
     // Re-rank only when the answers that matching uses change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [draft.role, draft.requirements, draft.host, draft.answers, draft.interests, draft.gender, skipped],
+    [draft.role, draft.requirements, draft.host, draft.answers, draft.interests, draft.gender, skipped, people],
   );
 
   const onInterested = useShowInterest((id) => {
-    const name = demoProfiles().find((x) => x.id === id)?.firstName;
+    const name = findPerson(id)?.firstName;
     if (useDraft.getState().hasPass) {
       Alert.alert('It’s a match', `You and ${name} both said Interested. Their photos and full profile are open now.`, [
         { text: 'Later', style: 'cancel' },
@@ -197,8 +201,8 @@ export default function MatchesScreen() {
         ListHeaderComponent={
           <View style={styles.banner}>
             <Text style={styles.bannerText}>
-              {matches.length} {matches.length === 1 ? 'person fits' : 'people fit'} your needs. Showing demo people
-              until the app is connected to its database.
+              {matches.length} {matches.length === 1 ? 'person fits' : 'people fit'} your needs.
+              {usingDemoPeople ? ' Showing demo people until you sign in with a real account.' : ''}
             </Text>
           </View>
         }

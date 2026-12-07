@@ -1,0 +1,64 @@
+import { useAuth } from '@/features/auth/store';
+import { supabase } from '@/lib/supabase';
+
+import { useDraft } from './draft';
+import { draftToRows, rowsToDraftPatch, type HostRow, type ProfileRow } from './rows';
+
+// Saves your profile to Supabase and loads it back (for example on a new phone).
+// Without a backend, or with a demo account, the profile only lives on the phone and these do nothing.
+
+function signedInUserId(): string | null {
+  const account = useAuth.getState().account;
+  return supabase && account && !account.demo ? account.id : null;
+}
+
+/** Writes the draft to `profiles` (and `host_details` for hosts). Throws with a readable message on failure. */
+export async function saveMyProfile(): Promise<void> {
+  const userId = signedInUserId();
+  if (!supabase || !userId) return;
+  const { profile, host } = draftToRows(useDraft.getState(), userId);
+
+  const saved = await supabase.from('profiles').upsert(profile);
+  if (saved.error) throw new Error(`Your profile couldn’t be saved (${saved.error.message}).`);
+
+  if (host) {
+    const room = await supabase.from('host_details').upsert(host);
+    if (room.error) throw new Error(`Your room couldn’t be saved (${room.error.message}).`);
+  } else {
+    // Switched from host to seeker: take the room down.
+    await supabase.from('host_details').delete().eq('profile_id', userId);
+  }
+}
+
+/**
+ * Loads your saved profile into the draft, with who you said Interested in and any passes.
+ * 'none': no saved profile (start sign-up). 'needsHostPass': a host who hasn't paid yet.
+ */
+export async function loadMyProfile(): Promise<'none' | 'complete' | 'needsHostPass'> {
+  const userId = signedInUserId();
+  if (!supabase || !userId) return 'none';
+
+  const nowIso = new Date().toISOString();
+  const [profile, host, interests, passes] = await Promise.all([
+    supabase.from('profiles').select('*').eq('id', userId).maybeSingle<ProfileRow>(),
+    supabase.from('host_details').select('*').eq('profile_id', userId).maybeSingle<HostRow>(),
+    supabase.from('interests').select('to_id').eq('from_id', userId).eq('status', 'interested'),
+    supabase.from('passes').select('kind').eq('profile_id', userId).lte('starts_at', nowIso).gte('ends_at', nowIso),
+  ]);
+  if (profile.error) throw new Error(`Your profile couldn’t be loaded (${profile.error.message}).`);
+  if (!profile.data) return 'none';
+
+  const draft = useDraft.getState();
+  const kinds = (passes.data ?? []).map((r) => r.kind as string);
+  const hasHostPass = draft.host.hasHostPass || kinds.includes('host_pass');
+  const patch = rowsToDraftPatch(profile.data, host.data ?? null, draft);
+  const needsHostPass = patch.role === 'host' && !hasHostPass;
+  draft.set({
+    ...patch,
+    host: { ...(patch.host ?? draft.host), hasHostPass },
+    hasPass: draft.hasPass || kinds.length > 0,
+    interestedIds: (interests.data ?? []).map((r) => r.to_id as string),
+    onboarded: !needsHostPass,
+  });
+  return needsHostPass ? 'needsHostPass' : 'complete';
+}

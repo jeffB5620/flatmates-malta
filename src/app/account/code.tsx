@@ -26,7 +26,7 @@ export default function EnterCode() {
     setNote(null);
     const outcome = recovery ? await resetPassword(email, code, password) : await confirmSignUp(email, code);
     setBusy(false);
-    if (outcome.kind === 'signedIn') (recovery ? afterSignIn : finishOnboarding)();
+    if (outcome.kind === 'signedIn') void (recovery ? afterSignIn : finishOnboarding)();
     else if (outcome.kind === 'error') setNote({ text: outcome.message, isError: true });
   };
 

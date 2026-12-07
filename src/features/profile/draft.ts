@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { Answer, HostDetails, Profile, QuestionId, Requirements, Role } from '@/features/matching/types';
+import { ageFrom } from '@/lib/dates';
 
 // The profile being filled in during onboarding, saved on the phone.
 // Once sign-in and Supabase are connected, this is what gets written to `profiles`.
@@ -10,7 +11,8 @@ import type { Answer, HostDetails, Profile, QuestionId, Requirements, Role } fro
 export type Draft = {
   role: Role;
   firstName: string;
-  age: number | null;
+  /** ISO date (YYYY-MM-DD), '' until entered. Only the age is shown to other people. */
+  birthDate: string;
   gender: Profile['gender'] | null;
   occupation: string;
   nationality: string;
@@ -39,7 +41,7 @@ type Actions = {
 const initial: Draft = {
   role: 'seeker',
   firstName: '',
-  age: null,
+  birthDate: '',
   gender: null,
   occupation: '',
   nationality: '',
@@ -102,7 +104,7 @@ export function draftToProfile(d: Draft): Profile {
     id: 'me',
     role: d.role,
     firstName: d.firstName || 'You',
-    age: d.age ?? 0,
+    age: ageFrom(d.birthDate),
     gender: d.gender ?? 'nonbinary',
     occupation: d.occupation,
     nationality: d.nationality,
@@ -114,7 +116,12 @@ export function draftToProfile(d: Draft): Profile {
     interests: d.interests,
     requirements:
       d.role === 'host'
-        ? { ...d.requirements, areas: [d.host.area], moveInEarliest: d.host.availableFrom, moveInLatest: d.host.availableFrom }
+        ? {
+            ...d.requirements,
+            areas: [d.host.area],
+            moveInEarliest: d.host.availableFrom,
+            moveInLatest: d.host.availableFrom,
+          }
         : d.requirements,
     host: d.role === 'host' ? d.host : undefined,
     answers: d.answers,

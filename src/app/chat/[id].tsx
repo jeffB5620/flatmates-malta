@@ -16,10 +16,10 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { BlurredAvatar } from '@/components/BlurredPhotos';
 import { Body } from '@/components/ui';
-import { demoProfiles } from '@/data/demoProfiles';
 import { checkOutgoing } from '@/features/chat/safety';
 import { type Message, type MeetUp, type PlaceCard, useChat, useThread } from '@/features/chat/store';
 import { useConnectionState } from '@/features/matching/connections';
+import { usePerson } from '@/features/people/store';
 import { useDraft } from '@/features/profile/draft';
 import { timeLabel } from '@/lib/dates';
 import { colors, fonts, radius, space } from '@/theme';
@@ -128,7 +128,7 @@ function Bubble({ m }: { m: Message }) {
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const p = demoProfiles().find((x) => x.id === id);
+  const p = usePerson(id);
   const state = useConnectionState(id);
   const messages = useThread(id);
   const send = useChat((s) => s.send);

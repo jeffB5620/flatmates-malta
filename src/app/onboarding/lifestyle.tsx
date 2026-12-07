@@ -79,7 +79,7 @@ export default function LifestyleScreen() {
               router.push('/account/create');
               return;
             }
-            finishOnboarding();
+            void finishOnboarding();
           }}
         />
       }

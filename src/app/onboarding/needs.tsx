@@ -41,7 +41,9 @@ export default function NeedsScreen() {
   const canContinue = budgetOk && r.moveInEarliest !== '';
 
   return (
-    <Screen footer={<Button title="Continue" disabled={!canContinue} onPress={() => router.push('/onboarding/living')} />}>
+    <Screen
+      footer={<Button title="Continue" disabled={!canContinue} onPress={() => router.push('/onboarding/living')} />}
+    >
       <Progress step={3} total={5} />
       <Heading>What you need</Heading>
       <Body muted>These decide who you can match with, so be honest about your limits.</Body>
@@ -49,16 +51,26 @@ export default function NeedsScreen() {
       <Section title="Monthly budget for your room (€)">
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <View style={{ flex: 1 }}>
-            <Field label="From" value={String(r.budgetMin || '')} onChangeText={(t) => setReq({ budgetMin: toNumber(t) })} keyboardType="number-pad" />
+            <Field
+              label="From"
+              value={String(r.budgetMin || '')}
+              onChangeText={(t) => setReq({ budgetMin: toNumber(t) })}
+              keyboardType="number-pad"
+            />
           </View>
           <View style={{ flex: 1 }}>
-            <Field label="Up to" value={String(r.budgetMax || '')} onChangeText={(t) => setReq({ budgetMax: toNumber(t) })} keyboardType="number-pad" />
+            <Field
+              label="Up to"
+              value={String(r.budgetMax || '')}
+              onChangeText={(t) => setReq({ budgetMax: toNumber(t) })}
+              keyboardType="number-pad"
+            />
           </View>
         </View>
         {!budgetOk ? <Body muted>“Up to” must be at least “From”.</Body> : null}
       </Section>
 
-      <Section title='Where you’d live'>
+      <Section title="Where you’d live">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           <Chip label="Anywhere" selected={r.areas.length === 0} onPress={() => setReq({ areas: [] })} />
           {AREAS.map((a) => (
@@ -82,7 +94,7 @@ export default function NeedsScreen() {
         />
       </Section>
 
-      <Section title='How long you’ll stay'>
+      <Section title="How long you’ll stay">
         <ChipGroup options={STAYS} value={r.stay} onChange={(stay) => setReq({ stay })} />
       </Section>
     </Screen>
