@@ -1,16 +1,18 @@
 import { Redirect, router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui';
+import { useAuth } from '@/features/auth/store';
 import { useDraft } from '@/features/profile/draft';
 import { colors, fonts, space } from '@/theme';
 
 export default function Welcome() {
   const onboarded = useDraft((s) => s.onboarded);
+  const signedIn = useAuth((s) => s.account !== null);
   const focused = useIsFocused();
-  if (onboarded) return <Redirect href="/matches" />;
+  if (onboarded && signedIn) return <Redirect href="/matches" />;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -26,6 +28,9 @@ export default function Welcome() {
       <View style={styles.bottom}>
         <Button title="Get started" onPress={() => router.push('/onboarding/role')} />
         <Text style={styles.small}>Free to sign up and see who fits you.</Text>
+        <Pressable accessibilityRole="link" onPress={() => router.push('/sign-in')} hitSlop={8}>
+          <Text style={styles.signIn}>I already have an account</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -34,9 +39,16 @@ export default function Welcome() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.navy, padding: space.lg, justifyContent: 'space-between' },
   top: { marginTop: space.xxl, gap: space.md },
-  kicker: { fontFamily: fonts.bodySemiBold, fontSize: 14, letterSpacing: 0.6, textTransform: 'uppercase', color: colors.peach },
+  kicker: {
+    fontFamily: fonts.bodySemiBold,
+    fontSize: 14,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    color: colors.peach,
+  },
   title: { fontFamily: fonts.display, fontSize: 40, lineHeight: 46, color: colors.white },
   body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 25, color: colors.mist },
   bottom: { gap: space.md, paddingBottom: space.md },
   small: { fontFamily: fonts.body, fontSize: 14, color: colors.mist, textAlign: 'center' },
+  signIn: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.white, textAlign: 'center' },
 });

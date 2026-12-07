@@ -4,7 +4,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Body, Button, Card, Chip, ChipGroup, Heading, Progress, Screen, Section } from '@/components/ui';
 import { INTERESTS, QUESTIONS, type Question } from '@/features/matching/questions';
 import type { Answer, Importance } from '@/features/matching/types';
+import { useAuth } from '@/features/auth/store';
 import { useDraft } from '@/features/profile/draft';
+import { finishOnboarding } from '@/features/profile/finish';
 import { colors, fonts, space } from '@/theme';
 
 const IMPORTANCE = [
@@ -58,8 +60,8 @@ export default function LifestyleScreen() {
   const answers = useDraft((s) => s.answers);
   const interests = useDraft((s) => s.interests);
   const toggleInterest = useDraft((s) => s.toggleInterest);
-  const set = useDraft((s) => s.set);
   const isUnpaidHost = useDraft((s) => s.role === 'host' && !s.host.hasHostPass);
+  const signedIn = useAuth((s) => s.account !== null);
   const answered = QUESTIONS.filter((q) => answers[q.id]).length;
   const done = answered === QUESTIONS.length;
 
@@ -72,13 +74,12 @@ export default function LifestyleScreen() {
           }
           disabled={!done}
           onPress={() => {
-            // Hosts pay before their room goes live; the pass screen finishes onboarding.
-            if (isUnpaidHost) {
-              router.push('/host-pass');
+            // Next: an account to save the profile to, then (for hosts) the host pass.
+            if (!signedIn) {
+              router.push('/account/create');
               return;
             }
-            set({ onboarded: true });
-            router.replace('/matches');
+            finishOnboarding();
           }}
         />
       }

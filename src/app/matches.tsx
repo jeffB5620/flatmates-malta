@@ -184,16 +184,8 @@ export default function MatchesScreen() {
         options={{
           headerLeft: matched.open.length + matched.locked.length > 0 ? () => <MessagesLink /> : undefined,
           headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={8}
-              onPress={() => {
-                draft.reset();
-                useChat.getState().reset();
-                router.replace('/');
-              }}
-            >
-              <Text style={styles.headerLink}>Start over</Text>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/account')}>
+              <Text style={styles.headerLink}>Account</Text>
             </Pressable>
           ),
         }}
