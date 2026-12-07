@@ -26,4 +26,9 @@ export const fonts = {
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as const;
 
+/** Headline fonts grow less than body text when the phone's text size is large (as Apple's own apps do). */
+export const DISPLAY_MAX_SCALE = 1.3;
+/** The top bar has a fixed height, so its text grows only a little. */
+export const HEADER_MAX_SCALE = 1.15;
+
 export const radius = { sm: 8, md: 12, lg: 20, pill: 999 } as const;

@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui';
 import { useAuth } from '@/features/auth/store';
 import { useDraft } from '@/features/profile/draft';
-import { colors, fonts, space } from '@/theme';
+import { colors, DISPLAY_MAX_SCALE, fonts, space } from '@/theme';
 
 export default function Welcome() {
   const onboarded = useDraft((s) => s.onboarded);
@@ -20,7 +20,9 @@ export default function Welcome() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.top}>
           <Text style={styles.kicker}>Moving to Malta?</Text>
-          <Text style={styles.title}>Find flatmates you’ll actually get on with.</Text>
+          <Text style={styles.title} maxFontSizeMultiplier={DISPLAY_MAX_SCALE}>
+            Find flatmates you’ll actually get on with.
+          </Text>
           <Text style={styles.body}>
             Tell us your budget, where you want to live and how you like to live. We’ll show you the people who fit, and
             the people who already have a room.

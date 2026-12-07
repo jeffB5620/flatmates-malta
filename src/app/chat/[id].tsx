@@ -23,7 +23,7 @@ import { useConnectionState } from '@/features/matching/connections';
 import { usePerson } from '@/features/people/store';
 import { useDraft } from '@/features/profile/draft';
 import { timeLabel } from '@/lib/dates';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, fonts, HEADER_MAX_SCALE, radius, space } from '@/theme';
 
 const MEET_UP_OPTIONS: MeetUp[] = [
   { when: 'Saturday, 11:00', place: 'A café on the Sliema promenade' },
@@ -280,7 +280,9 @@ export default function ChatScreen() {
               style={styles.headerTitle}
             >
               <BlurredAvatar hash={p.photoHashes[0]} initial={p.firstName.slice(0, 1)} size={32} />
-              <Text style={styles.headerName}>{p.firstName}</Text>
+              <Text style={styles.headerName} maxFontSizeMultiplier={HEADER_MAX_SCALE}>
+                {p.firstName}
+              </Text>
             </Pressable>
           ),
           headerRight: () => (
@@ -290,7 +292,9 @@ export default function ChatScreen() {
               hitSlop={8}
               onPress={openSafety}
             >
-              <Text style={styles.more}>•••</Text>
+              <Text style={styles.more} maxFontSizeMultiplier={HEADER_MAX_SCALE}>
+                •••
+              </Text>
             </Pressable>
           ),
         }}

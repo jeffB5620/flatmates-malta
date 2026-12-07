@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -6,13 +6,14 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
   type TextInputProps,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, DISPLAY_MAX_SCALE, fonts, radius, space } from '@/theme';
 
 export function Screen({
   children,
@@ -39,7 +40,11 @@ export function Screen({
 }
 
 export function Heading({ children, style }: { children: ReactNode; style?: TextStyle }) {
-  return <Text style={[styles.heading, style]}>{children}</Text>;
+  return (
+    <Text style={[styles.heading, style]} maxFontSizeMultiplier={DISPLAY_MAX_SCALE}>
+      {children}
+    </Text>
+  );
 }
 
 export function Body({ children, style, muted }: { children: ReactNode; style?: TextStyle; muted?: boolean }) {
@@ -56,24 +61,46 @@ export function Button({
   variant = 'primary',
   disabled,
   style,
+  grow,
 }: {
   title: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'quiet';
   disabled?: boolean;
   style?: ViewStyle;
+  /** Share of the width inside a ButtonRow. Ignored when the row is stacked. */
+  grow?: number;
 }) {
   const v = buttonVariants[variant];
+  const stacked = useContext(StackedRow);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, v.box, (pressed || disabled) && { opacity: disabled ? 0.4 : 0.85 }, style]}
+      style={({ pressed }) => [
+        styles.button,
+        v.box,
+        grow !== undefined && !stacked && { flex: grow },
+        (pressed || disabled) && { opacity: disabled ? 0.4 : 0.85 },
+        style,
+      ]}
     >
       <Text style={[styles.buttonText, v.text]}>{title}</Text>
     </Pressable>
+  );
+}
+
+const StackedRow = createContext(false);
+
+/** Buttons side by side; stacked one above the other when the phone's text size is large. */
+export function ButtonRow({ children }: { children: ReactNode }) {
+  const stacked = useWindowDimensions().fontScale > 1.25;
+  return (
+    <StackedRow.Provider value={stacked}>
+      <View style={stacked ? styles.buttonColumn : styles.buttonRow}>{children}</View>
+    </StackedRow.Provider>
   );
 }
 
@@ -181,8 +208,16 @@ export const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.muted,
   },
-  button: { borderRadius: radius.pill, paddingVertical: 15, alignItems: 'center' },
-  buttonText: { fontFamily: fonts.bodySemiBold, fontSize: 16 },
+  button: {
+    borderRadius: radius.pill,
+    paddingVertical: 15,
+    paddingHorizontal: space.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonText: { fontFamily: fonts.bodySemiBold, fontSize: 16, textAlign: 'center' },
+  buttonRow: { flexDirection: 'row', gap: space.sm },
+  buttonColumn: { gap: space.sm },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: {
     paddingHorizontal: 14,

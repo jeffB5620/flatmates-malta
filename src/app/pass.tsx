@@ -7,7 +7,7 @@ import { Body, Button, Card, Heading, Screen } from '@/components/ui';
 import { PRICES } from '@/features/payments/prices';
 import { buyPass, loadPassProduct, paymentsLive, waitForPass } from '@/features/payments/purchases';
 import { useDraft } from '@/features/profile/draft';
-import { colors, fonts, space } from '@/theme';
+import { colors, DISPLAY_MAX_SCALE, fonts, space } from '@/theme';
 
 type Kind = 'seeker' | 'host';
 
@@ -181,7 +181,9 @@ export function PassView({ kind }: { kind: Kind }) {
           {PRICES[kind].founding ? 'Founding member · ' : ''}
           {c.kicker}
         </Text>
-        <Text style={styles.title}>{c.title}</Text>
+        <Text style={styles.title} maxFontSizeMultiplier={DISPLAY_MAX_SCALE}>
+          {c.title}
+        </Text>
         <Text style={styles.heroBody}>{c.body}</Text>
       </View>
 

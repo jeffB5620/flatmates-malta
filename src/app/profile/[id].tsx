@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { BlurredPhotoStrip, OpenPhotos } from '@/components/BlurredPhotos';
-import { Badge, Body, Button, Card, Heading, Screen, Section } from '@/components/ui';
+import { Badge, Body, Button, ButtonRow, Card, Heading, Screen, Section } from '@/components/ui';
 import { useConnectionState, useShowInterest } from '@/features/matching/connections';
 import { scorePair } from '@/features/matching/engine';
 import { QUESTIONS } from '@/features/matching/questions';
@@ -11,7 +11,7 @@ import type { Answer, Profile, Stay } from '@/features/matching/types';
 import { findPerson, usePerson } from '@/features/people/store';
 import { draftToProfile, useDraft } from '@/features/profile/draft';
 import { formatDate } from '@/lib/dates';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, DISPLAY_MAX_SCALE, fonts, radius, space } from '@/theme';
 
 const STAY_LABEL: Record<Stay, string> = {
   under6: 'Under 6 months',
@@ -117,12 +117,8 @@ export default function ProfileScreen() {
   const sharedInterests = new Set(viewer.interests);
 
   const footer = connected ? (
-    <View style={styles.actions}>
-      <Button
-        title="Message"
-        onPress={() => router.push({ pathname: '/chat/[id]', params: { id: p.id } })}
-        style={{ flex: 2 }}
-      />
+    <ButtonRow>
+      <Button title="Message" onPress={() => router.push({ pathname: '/chat/[id]', params: { id: p.id } })} grow={2} />
       <Button
         title="Find an agent"
         variant="secondary"
@@ -132,9 +128,9 @@ export default function ProfileScreen() {
             `We’ll pass your details to a vetted agent who finds a flat for you and ${p.firstName}. Coming with the backend.`,
           )
         }
-        style={{ flex: 1.4 }}
+        grow={1.4}
       />
-    </View>
+    </ButtonRow>
   ) : state === 'locked' ? (
     <Button title={`Get the pass to see ${p.firstName}`} onPress={() => router.push('/pass')} />
   ) : state === 'waiting' ? (
@@ -142,10 +138,10 @@ export default function ProfileScreen() {
       You’re interested. If {p.firstName} is too, you’ll be connected.
     </Body>
   ) : (
-    <View style={styles.actions}>
-      <Button title="Skip" variant="quiet" onPress={() => router.back()} style={{ flex: 1 }} />
-      <Button title="Interested" onPress={() => showInterest(p.id)} style={{ flex: 2 }} />
-    </View>
+    <ButtonRow>
+      <Button title="Skip" variant="quiet" onPress={() => router.back()} grow={1} />
+      <Button title="Interested" onPress={() => showInterest(p.id)} grow={2} />
+    </ButtonRow>
   );
 
   return (
@@ -184,7 +180,9 @@ export default function ProfileScreen() {
           </Text>
         </View>
         <View style={{ alignItems: 'center' }}>
-          <Text style={styles.score}>{score}%</Text>
+          <Text style={styles.score} maxFontSizeMultiplier={DISPLAY_MAX_SCALE}>
+            {score}%
+          </Text>
           <Text style={styles.scoreLabel}>match</Text>
         </View>
       </View>
@@ -340,7 +338,6 @@ const styles = StyleSheet.create({
   score: { fontFamily: fonts.display, fontSize: 30, color: colors.terracotta },
   scoreLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.muted },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  actions: { flexDirection: 'row', gap: space.sm },
   connected: {
     backgroundColor: colors.good,
     borderRadius: radius.md,

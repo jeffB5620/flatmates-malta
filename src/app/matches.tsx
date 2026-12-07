@@ -4,7 +4,7 @@ import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BlurredAvatar, BlurredPhotoStrip } from '@/components/BlurredPhotos';
-import { Badge, Body, Button, Card } from '@/components/ui';
+import { Badge, Body, Button, ButtonRow, Card } from '@/components/ui';
 import { useAuth } from '@/features/auth/store';
 import { threadOf, unreadCount, useChat } from '@/features/chat/store';
 import { useConnectionState, useMatchedIds, useShowInterest } from '@/features/matching/connections';
@@ -14,7 +14,7 @@ import { findPerson, usePeople } from '@/features/people/store';
 import { draftToProfile, useDraft } from '@/features/profile/draft';
 import { formatDate } from '@/lib/dates';
 import { isBackendConfigured } from '@/lib/supabase';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, DISPLAY_MAX_SCALE, fonts, HEADER_MAX_SCALE, radius, space } from '@/theme';
 
 function MatchCard({ m, onInterested, onSkip }: { m: Match; onInterested: () => void; onSkip: () => void }) {
   const p = m.profile;
@@ -28,14 +28,16 @@ function MatchCard({ m, onInterested, onSkip }: { m: Match; onInterested: () => 
         <View style={styles.header}>
           <BlurredAvatar hash={p.photoHashes[0]} initial={p.firstName.slice(0, 1)} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={styles.name}>
+            <Text style={styles.name} maxFontSizeMultiplier={DISPLAY_MAX_SCALE}>
               {p.firstName}, {p.age}
             </Text>
             <Text style={styles.meta}>{p.occupation}</Text>
             <Text style={styles.meta}>{p.nationality}</Text>
           </View>
           <View style={styles.score} accessibilityLabel={`${m.score} percent match`}>
-            <Text style={styles.scoreNumber}>{m.score}%</Text>
+            <Text style={styles.scoreNumber} maxFontSizeMultiplier={DISPLAY_MAX_SCALE}>
+              {m.score}%
+            </Text>
             <Text style={styles.scoreLabel}>match</Text>
           </View>
         </View>
@@ -107,23 +109,23 @@ function MatchCard({ m, onInterested, onSkip }: { m: Match; onInterested: () => 
         ) : null}
 
         {state === 'connected' ? (
-          <View style={styles.actions}>
-            <Button title="Profile" variant="quiet" onPress={open} style={{ flex: 1 }} />
+          <ButtonRow>
+            <Button title="Profile" variant="quiet" onPress={open} grow={1} />
             <Button
               title={`Message ${p.firstName}`}
               onPress={() => router.push({ pathname: '/chat/[id]', params: { id: p.id } })}
-              style={{ flex: 2 }}
+              grow={2}
             />
-          </View>
+          </ButtonRow>
         ) : state === 'locked' ? (
           <Button title={`Get the pass to see ${p.firstName}`} onPress={() => router.push('/pass')} />
         ) : interested ? (
           <Body muted>You’re interested. If {p.firstName} is too, you’ll be connected.</Body>
         ) : (
-          <View style={styles.actions}>
-            <Button title="Skip" variant="quiet" onPress={onSkip} style={{ flex: 1 }} />
-            <Button title="Interested" onPress={onInterested} style={{ flex: 2 }} />
-          </View>
+          <ButtonRow>
+            <Button title="Skip" variant="quiet" onPress={onSkip} grow={1} />
+            <Button title="Interested" onPress={onInterested} grow={2} />
+          </ButtonRow>
         )}
       </Card>
     </Pressable>
@@ -143,10 +145,14 @@ function MessagesLink() {
       onPress={() => router.push('/chats')}
       style={styles.messagesLink}
     >
-      <Text style={styles.headerLink}>Messages</Text>
+      <Text style={styles.headerLink} maxFontSizeMultiplier={HEADER_MAX_SCALE}>
+        Messages
+      </Text>
       {unread > 0 ? (
         <View style={styles.unreadDot}>
-          <Text style={styles.unreadText}>{unread}</Text>
+          <Text style={styles.unreadText} maxFontSizeMultiplier={HEADER_MAX_SCALE}>
+            {unread}
+          </Text>
         </View>
       ) : null}
     </Pressable>
@@ -189,7 +195,9 @@ export default function MatchesScreen() {
           headerLeft: matched.open.length + matched.locked.length > 0 ? () => <MessagesLink /> : undefined,
           headerRight: () => (
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push('/account')}>
-              <Text style={styles.headerLink}>Account</Text>
+              <Text style={styles.headerLink} maxFontSizeMultiplier={HEADER_MAX_SCALE}>
+                Account
+              </Text>
             </Pressable>
           ),
         }}
@@ -270,7 +278,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: colors.terracottaDark,
   },
-  actions: { flexDirection: 'row', gap: space.sm },
   banner: {
     backgroundColor: colors.navy,
     borderRadius: radius.md,
