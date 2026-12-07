@@ -58,13 +58,42 @@ The product IDs are in three places and must match: App Store Connect / Google P
 
 ## 4. Testing
 
-Rebuild the app after changing `.env` (`npm run ios`). Sign in to the sandbox tester on the
-simulator or phone (Settings → App Store → Sandbox Account), open a pass screen and pay. RevenueCat
-→ Customers shows the purchase, Supabase → Table Editor → passes shows the new pass.
+Restart the app server after changing `.env`. Test purchases on a **real iPhone**: in the
+simulator Apple's sandbox sign-in fails with "Your identity couldn't be verified" and there is no
+sandbox account setting. The simulator is still fine for checking that the price loads.
+
+To put the development app on an iPhone (unlocked, same Wi-Fi as the Mac), build with automatic
+signing so Xcode can make the profile, then install and point it at the Mac:
+
+    cd ios && xcodebuild -workspace FlatmatesMalta.xcworkspace -scheme FlatmatesMalta \
+      -configuration Debug -destination id=<iphone-udid> -derivedDataPath build-device \
+      -allowProvisioningUpdates build
+    xcrun devicectl device install app --device <iphone-udid> build-device/Build/Products/Debug-iphoneos/FlatmatesMalta.app
+    xcrun devicectl device process launch --device <iphone-udid> \
+      --payload-url "com.jeffbuttigieg.flatmates://expo-development-client/?url=http%3A%2F%2F<mac-ip>%3A8083" \
+      com.jeffbuttigieg.flatmates
+
+Open a pass screen and pay; Apple asks for the sandbox tester's email and password. RevenueCat →
+the webhook page lists the event, Supabase → passes shows the new row with the store transaction id.
 Sandbox purchases are recorded like real ones (Apple's reviewers buy with sandbox accounts too).
+
+First end-to-end test passed on 7 Dec 2026: Host pass bought on an iPhone with a sandbox tester,
+row created by the webhook for 3 months.
+
+Setup notes from that day:
+- The In-App Purchase key is team-wide: Flatmates reuses the "RevenueCat" key (Key ID `RCJJDVTF6N`)
+  made for IQ Card; RevenueCat's "Select existing key" picks it.
+- RevenueCat project "Flatmates Malta". Products were added by hand (Import needs an App Store
+  Connect API key, which we don't use); "Store status: Could not check" is harmless for the same reason.
+- No RevenueCat offering is set up, so the development build shows a red "Error fetching offerings"
+  log. The app reads products directly and doesn't need one.
+- Sandbox tester passwords can't be reset in App Store Connect; make a new tester instead.
 
 ## Not done yet
 
+- **Keep the webhook on "Both Production and Sandbox".** Apple's reviewers buy with sandbox
+  accounts; production-only would leave them without the pass and get the app rejected. Only
+  sandbox testers we create can make sandbox purchases.
 - **Google Play:** create the same two products (one-time products) in Play Console, add a Play Store
   app in RevenueCat and set `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. Do this before the Android release.
 - **Boost** (in the spec) has no product yet.
