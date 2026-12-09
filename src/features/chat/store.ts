@@ -9,12 +9,18 @@ import type { Area } from '@/features/matching/types';
 // Demo people's chats live only on the phone. Real chats are loaded from the `messages` table and kept
 // up to date by Supabase Realtime (see remote.ts); this store is the phone's copy of them.
 
+/** A photo of the flat: where the file is, and its blurred preview. */
+export type FlatPhoto = { path: string; blurhash: string };
+
 export type PlaceCard = {
   area: Area;
   rent: number;
   billsIncluded: boolean;
   bedrooms: number;
+  /** Blurred previews only (demo people). */
   photoHashes: string[];
+  /** Real photos of the flat, opened with a short-lived link by whoever is in the chat. */
+  photos?: FlatPhoto[];
   notes: string;
   /** Set when the host is showing their own flat (not an advert found elsewhere). */
   ownFlat: boolean;

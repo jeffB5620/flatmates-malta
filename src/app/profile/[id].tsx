@@ -233,7 +233,10 @@ export default function ProfileScreen() {
               value={`€${p.roomie.flat.rent} a month${p.roomie.flat.billsIncluded ? ', bills included' : ', plus bills'}`}
             />
             <Fact label="Room free from" value={formatDate(p.roomie.flat.availableFrom)} />
+            {p.roomie.flat.bedrooms ? <Fact label="Bedrooms" value={String(p.roomie.flat.bedrooms)} /> : null}
             <Fact label="You’d live with" value={`${p.firstName} and ${p.roomie.roomieName}`} />
+            {p.roomie.flat.notes ? <Body>{p.roomie.flat.notes}</Body> : null}
+            <Body muted>Photos of the flat are shared in chat once you match.</Body>
           </Card>
         </Section>
       ) : (

@@ -99,7 +99,7 @@ function RoomieRow() {
   useRefreshRoomiesOnFocus();
   const mine = useMyRoomies();
   const summary = mine.link
-    ? `${mine.link.roomieName} · ${mine.link.plan === 'have_flat' ? 'you have a flat' : 'finding a flat together'}`
+    ? `${mine.link.roomieName} · ${mine.link.plan === 'have_flat' ? 'you have a flat: details and photos' : 'finding a flat together. Have a room? Add it here'}`
     : mine.incoming.length
       ? `${mine.incoming.length} request${mine.incoming.length > 1 ? 's' : ''} waiting for you`
       : mine.outgoing.length
@@ -188,6 +188,9 @@ export default function AccountScreen() {
 
       {account && !account.demo && (
         <Button title="Your photos" variant="secondary" onPress={() => router.push('/account/photos')} />
+      )}
+      {account && !account.demo && role === 'host' && (
+        <Button title="Photos of the flat" variant="secondary" onPress={() => router.push('/account/flat-photos')} />
       )}
       <Button title="Sign out" variant="secondary" disabled={busy} onPress={confirmSignOut} />
 

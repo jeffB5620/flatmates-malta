@@ -23,6 +23,8 @@ const PLANS = [
   { value: 'have_flat', label: 'We have a flat' },
 ] as const satisfies readonly { value: RoomiePlan; label: string }[];
 
+const BEDROOMS = ['2', '3', '4', '5', '6'].map((n) => ({ value: n, label: n }));
+
 const BILLS = [
   { value: 'yes', label: 'Bills included' },
   { value: 'no', label: 'Plus bills' },
@@ -123,6 +125,8 @@ function RoomieForm({ link }: { link: RoomieLink }) {
   const [rent, setRent] = useState(link.flat?.rent ?? 0);
   const [bills, setBills] = useState(link.flat?.billsIncluded ?? false);
   const [from, setFrom] = useState(link.flat?.availableFrom ?? '');
+  const [notes, setNotes] = useState(link.flat?.notes ?? '');
+  const [bedrooms, setBedrooms] = useState(String(link.flat?.bedrooms ?? 3));
   const [saving, setSaving] = useState(false);
 
   const flatReady = plan === 'find_flat' || (area !== '' && rent > 0 && from !== '');
@@ -130,7 +134,9 @@ function RoomieForm({ link }: { link: RoomieLink }) {
     setSaving(true);
     const ok = await setRoomiePlan(
       plan,
-      plan === 'have_flat' && area ? { area, rent, billsIncluded: bills, availableFrom: from } : undefined,
+      plan === 'have_flat' && area
+        ? { area, rent, billsIncluded: bills, availableFrom: from, notes: notes.trim(), bedrooms: Number(bedrooms) }
+        : undefined,
     );
     setSaving(false);
     if (ok) router.back();
@@ -187,6 +193,28 @@ function RoomieForm({ link }: { link: RoomieLink }) {
           />
           <ChipGroup options={BILLS} value={bills ? 'yes' : 'no'} onChange={(v) => setBills(v === 'yes')} />
           <MoveInDate title="Room free from" value={from} onChange={setFrom} />
+          <Section title="Bedrooms in the flat">
+            <ChipGroup options={BEDROOMS} value={bedrooms} onChange={setBedrooms} />
+          </Section>
+          <Field
+            label="About the flat and the free room"
+            value={notes}
+            onChangeText={(t) => setNotes(t.slice(0, 500))}
+            placeholder="A double room with a desk and a big window. Shared kitchen and a balcony."
+            multiline
+            style={{ minHeight: 96, textAlignVertical: 'top' }}
+          />
+          <Section title="Photos">
+            <Body muted>
+              Photos aren’t on your profiles. They go into a chat when either of you sends the flat there with the +
+              button.
+            </Body>
+            <Button
+              title="Photos of the flat"
+              variant="secondary"
+              onPress={() => router.push('/account/flat-photos')}
+            />
+          </Section>
         </>
       ) : null}
 

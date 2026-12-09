@@ -53,6 +53,7 @@ export default function RootLayout() {
         <Stack.Screen name="account/index" options={{ title: 'Account' }} />
         <Stack.Screen name="account/photos" options={{ title: 'Photos' }} />
         <Stack.Screen name="account/roomie" options={{ title: 'Roomie' }} />
+        <Stack.Screen name="account/flat-photos" options={{ title: 'Photos of the flat' }} />
         <Stack.Screen name="account/music" options={{ title: 'Your music' }} />
         <Stack.Screen name="profile/[id]" options={{ title: '' }} />
         <Stack.Screen name="pass" options={{ title: '', presentation: 'modal' }} />

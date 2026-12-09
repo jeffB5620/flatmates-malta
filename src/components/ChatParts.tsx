@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import type { Message, MeetUp, PlaceCard } from '@/features/chat/store';
+import type { FlatPhoto, Message, MeetUp, PlaceCard } from '@/features/chat/store';
+import { signFlatPhotos } from '@/features/flat/photos';
 import { timeLabel } from '@/lib/dates';
 import { colors, fonts, radius, space } from '@/theme';
 
@@ -18,7 +19,9 @@ export function PlaceView({ place, mine }: { place: PlaceCard; mine: boolean }) 
   const [reaction, setReaction] = useState<'like' | 'no' | null>(null);
   return (
     <View style={[chatStyles.card, mine ? chatStyles.cardMine : chatStyles.cardTheirs]}>
-      {place.photoHashes.length > 0 ? (
+      {place.photos?.length ? (
+        <FlatPhotoStrip photos={place.photos} />
+      ) : place.photoHashes.length > 0 ? (
         <View style={chatStyles.placePhotos}>
           {place.photoHashes.slice(0, 2).map((hash, i) => (
             <Image
@@ -30,11 +33,7 @@ export function PlaceView({ place, mine }: { place: PlaceCard; mine: boolean }) 
           ))}
           <Text style={chatStyles.demoTag}>Demo photos</Text>
         </View>
-      ) : (
-        <View style={chatStyles.noPhotos}>
-          <Text style={chatStyles.noPhotosText}>Photos are added here once the app has its backend</Text>
-        </View>
-      )}
+      ) : null}
       <View style={{ padding: space.md, gap: 4 }}>
         <Text style={chatStyles.cardKicker}>
           {place.ownFlat ? (mine ? 'Your flat' : 'Their flat') : 'A place we found'}
@@ -63,6 +62,69 @@ export function PlaceView({ place, mine }: { place: PlaceCard; mine: boolean }) 
         ) : null}
       </View>
     </View>
+  );
+}
+
+/** Real photos on a flat card: two in the card, all of them full screen when tapped. */
+function FlatPhotoStrip({ photos }: { photos: FlatPhoto[] }) {
+  const [urls, setUrls] = useState<Map<string, string>>(new Map());
+  const [open, setOpen] = useState(false);
+  const { width } = useWindowDimensions();
+  const key = photos.map((p) => p.path).join('|');
+
+  useEffect(() => {
+    let active = true;
+    void signFlatPhotos(key.split('|')).then((m) => active && setUrls(m));
+    return () => {
+      active = false;
+    };
+  }, [key]);
+
+  const source = (p: FlatPhoto) => (urls.get(p.path) ? { uri: urls.get(p.path) } : undefined);
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Photos of the flat, ${photos.length}. Tap to see them all.`}
+        onPress={() => setOpen(true)}
+        style={chatStyles.placePhotos}
+      >
+        {photos.slice(0, 2).map((p, i) => (
+          <Image
+            key={p.path}
+            source={source(p)}
+            placeholder={{ blurhash: p.blurhash }}
+            transition={200}
+            style={[chatStyles.placePhoto, i === 0 && { flex: 1.5 }]}
+          />
+        ))}
+        {photos.length > 2 ? <Text style={chatStyles.demoTag}>+{photos.length - 2} more</Text> : null}
+      </Pressable>
+      <Modal visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
+        <View style={chatStyles.viewer}>
+          <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
+            {photos.map((p) => (
+              <Image
+                key={p.path}
+                source={source(p)}
+                placeholder={{ blurhash: p.blurhash }}
+                contentFit="contain"
+                style={{ width, height: '100%' }}
+                accessibilityLabel="Photo of the flat"
+              />
+            ))}
+          </ScrollView>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            onPress={() => setOpen(false)}
+            style={chatStyles.viewerClose}
+          >
+            <Text style={chatStyles.viewerCloseText}>Close</Text>
+          </Pressable>
+        </View>
+      </Modal>
+    </>
   );
 }
 
@@ -160,6 +222,17 @@ export const chatStyles = StyleSheet.create({
   cardMeta: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
   cardBody: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink },
   placePhotos: { flexDirection: 'row', gap: 2, height: 140 },
+  viewer: { flex: 1, backgroundColor: '#000' },
+  viewerClose: {
+    position: 'absolute',
+    top: 60,
+    right: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+  },
+  viewerCloseText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.navy },
   placePhoto: { flex: 1, height: '100%' },
   demoTag: {
     position: 'absolute',
@@ -174,14 +247,6 @@ export const chatStyles = StyleSheet.create({
     borderRadius: radius.pill,
     overflow: 'hidden',
   },
-  noPhotos: {
-    height: 80,
-    backgroundColor: colors.cream,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: space.md,
-  },
-  noPhotosText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
   reactions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
   reaction: {
     minHeight: 36,

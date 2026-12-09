@@ -64,6 +64,8 @@ export const setRoomiePlan = (plan: RoomiePlan, flat?: RoomieFlat) =>
           rent: flat.rent,
           bills_included: flat.billsIncluded,
           available_from: flat.availableFrom,
+          notes: flat.notes ?? null,
+          bedrooms: flat.bedrooms ?? null,
         }
       : { new_plan: plan },
     'Not saved',

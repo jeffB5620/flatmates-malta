@@ -13,6 +13,8 @@ export type RoomieRow = {
   flat_rent: number | null;
   flat_bills_included: boolean;
   flat_available_from: string | null;
+  flat_notes?: string | null;
+  flat_bedrooms?: number | null;
 };
 
 const otherIn = (row: RoomieRow, me: string) => (row.requester_id === me ? row.partner_id : row.requester_id);
@@ -32,6 +34,8 @@ export function linkFor(row: RoomieRow, me: string, nameOf: (id: string) => stri
           rent: row.flat_rent as number,
           billsIncluded: row.flat_bills_included,
           availableFrom: row.flat_available_from as string,
+          ...(row.flat_notes ? { notes: row.flat_notes } : {}),
+          ...(row.flat_bedrooms ? { bedrooms: row.flat_bedrooms } : {}),
         }
       : undefined,
   };

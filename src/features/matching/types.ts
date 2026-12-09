@@ -73,7 +73,16 @@ export type HostDetails = {
 export type RoomiePlan = 'find_flat' | 'have_flat';
 
 /** The flat a roomie pair already has, with one room free for a third person. */
-export type RoomieFlat = { area: Area; rent: number; billsIncluded: boolean; availableFrom: string };
+export type RoomieFlat = {
+  area: Area;
+  rent: number;
+  billsIncluded: boolean;
+  availableFrom: string;
+  /** A short description of the flat and the free room. */
+  notes?: string;
+  /** Bedrooms in the whole flat. */
+  bedrooms?: number;
+};
 
 /** Two seekers linked as roomies, looking for a third person together. */
 export type RoomieLink = {

@@ -19,6 +19,7 @@ import {
 import { type Message, useChat, useThread } from '@/features/chat/store';
 import { useConnectionState } from '@/features/matching/connections';
 import { usePerson } from '@/features/people/store';
+import { shareFlatItems } from '@/features/flat/card';
 import { useDraft } from '@/features/profile/draft';
 import { useMyRoomies } from '@/features/roomies/actions';
 import { colors, HEADER_MAX_SCALE, space } from '@/theme';
@@ -151,25 +152,7 @@ export default function ChatScreen() {
   };
 
   const openMore = () => {
-    const shareFlat = viewerIsHost
-      ? [
-          {
-            text: 'Show my flat',
-            onPress: () =>
-              send({
-                place: {
-                  area: draft.host.area,
-                  rent: draft.host.rentPerRoom,
-                  billsIncluded: draft.host.billsIncluded,
-                  bedrooms: draft.host.roomsFree + 1,
-                  photoHashes: [],
-                  notes: draft.host.headline,
-                  ownFlat: true,
-                },
-              }),
-          },
-        ]
-      : [];
+    const shareFlat = shareFlatItems(draft, roomie, send);
     Alert.alert('Add to the chat', undefined, [
       ...shareFlat,
       {

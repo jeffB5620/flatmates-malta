@@ -18,7 +18,9 @@ import {
 import { checkOutgoing } from '@/features/chat/safety';
 import { type Message, useChat, useThread } from '@/features/chat/store';
 import { usePeople } from '@/features/people/store';
+import { shareFlatItems } from '@/features/flat/card';
 import { useDraft } from '@/features/profile/draft';
+import { useMyRoomies } from '@/features/roomies/actions';
 import { colors, HEADER_MAX_SCALE, space } from '@/theme';
 
 /** A roomie group chat: two roomies and a third person. */
@@ -31,6 +33,7 @@ export default function GroupChatScreen() {
   const markRead = useChat((s) => s.markRead);
   const draft = useDraft();
   const viewerIsHost = draft.role === 'host';
+  const myRoomie = useMyRoomies().link;
   const [text, setText] = useState('');
   const [openError, setOpenError] = useState<string | null>(null);
   const list = useRef<FlatList<Message>>(null);
@@ -150,25 +153,7 @@ export default function GroupChatScreen() {
   };
 
   const openMore = () => {
-    const shareFlat = viewerIsHost
-      ? [
-          {
-            text: 'Show my flat',
-            onPress: () =>
-              send({
-                place: {
-                  area: draft.host.area,
-                  rent: draft.host.rentPerRoom,
-                  billsIncluded: draft.host.billsIncluded,
-                  bedrooms: draft.host.roomsFree + 1,
-                  photoHashes: [],
-                  notes: draft.host.headline,
-                  ownFlat: true,
-                },
-              }),
-          },
-        ]
-      : [];
+    const shareFlat = shareFlatItems(draft, myRoomie, send);
     Alert.alert('Add to the chat', undefined, [
       ...shareFlat,
       {
