@@ -18,6 +18,8 @@ function draft(patch: Partial<Draft> = {}): Draft {
     nationality: 'Italian',
     bio: '',
     interests: ['Running'],
+    anthem: null,
+    topArtists: [],
     requirements: {
       budgetMin: 500,
       budgetMax: 800,
@@ -104,4 +106,20 @@ test('other people: age from birth date, photos in order, hosts need a visible r
   const live = rowToProfile(profile as ProfileRow, host as HostRow, [], now);
   assert.equal(live?.host?.hasHostPass, true);
   assert.deepEqual(live?.requirements.areas, ['Sliema']);
+});
+
+test('music: saved apart from the profile, read back safely', () => {
+  const { profile } = draftToRows(draft({ anthem: { id: 1, title: 'Yellow', artist: 'Coldplay' } }), ID, now);
+  assert.equal('anthem' in profile, false, 'music is saved on its own');
+  const row = {
+    ...(profile as ProfileRow),
+    anthem: { id: 1, title: 'Yellow', artist: 'Coldplay', url: 'https://elsewhere.example' },
+    top_artists: [{ id: 2, name: 'Coldplay', albumId: 3 }, { id: 'bad' }, null],
+  };
+  const p = rowToProfile(row, null, [], now);
+  assert.deepEqual(p?.anthem, { id: 1, title: 'Yellow', artist: 'Coldplay' }, 'extra fields are dropped');
+  assert.deepEqual(p?.topArtists, [{ id: 2, name: 'Coldplay', albumId: 3 }], 'bad entries are skipped');
+  const none = rowToProfile({ ...(profile as ProfileRow), anthem: 'nonsense' }, null, [], now);
+  assert.equal(none?.anthem, undefined);
+  assert.deepEqual(none?.topArtists, []);
 });

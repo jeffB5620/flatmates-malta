@@ -1,3 +1,5 @@
+import type { MusicArtist, MusicTrack } from '../music/types.ts';
+
 export type Role = 'seeker' | 'host';
 export type Gender = 'woman' | 'man' | 'nonbinary';
 export type GenderPref = 'women' | 'men' | 'mixed';
@@ -109,6 +111,10 @@ export type Profile = {
   lastActiveAt: string;
   /** Set when this person is linked with a roomie. */
   roomie?: RoomieLink;
+  /** "My anthem": one song. */
+  anthem?: MusicTrack;
+  /** "Top artists": up to five. */
+  topArtists?: MusicArtist[];
 };
 
 export type Match = {

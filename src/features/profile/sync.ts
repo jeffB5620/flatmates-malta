@@ -1,4 +1,5 @@
 import { useAuth } from '@/features/auth/store';
+import type { MusicArtist, MusicTrack } from '@/features/music/types';
 import { supabase } from '@/lib/supabase';
 
 import { useDraft } from './draft';
@@ -38,6 +39,14 @@ export async function saveMyProfile(): Promise<void> {
     // Switched from host to seeker: take the room down.
     await supabase.from('host_details').delete().eq('profile_id', userId);
   }
+}
+
+/** Saves "My anthem" and "Top artists" (kept apart from the rest of the profile). */
+export async function saveMyMusic(anthem: MusicTrack | null, topArtists: MusicArtist[]): Promise<void> {
+  const userId = signedInUserId();
+  if (!supabase || !userId) return;
+  const { error } = await supabase.from('profiles').update({ anthem, top_artists: topArtists }).eq('id', userId);
+  if (error) throw new Error(`Your music couldn’t be saved (${error.message}).`);
 }
 
 /**

@@ -3,6 +3,7 @@
 
 import type { Area, Gender, GenderPref, HostDetails, Profile, Requirements, Role, Stay } from '../matching/types.ts';
 import { ageFrom } from '../../lib/dates.ts';
+import { asArtists, asTrack } from '../music/types.ts';
 
 import type { Draft } from './draft.ts';
 
@@ -28,6 +29,9 @@ export type ProfileRow = {
   has_pet: boolean;
   ok_with_pets: boolean;
   answers: Profile['answers'];
+  // Saved on their own (saveMyMusic), not with the rest of the profile:
+  anthem?: unknown;
+  top_artists?: unknown;
   // Read-only, set by the server:
   verified_at?: string | null;
   video_intro_path?: string | null;
@@ -50,7 +54,10 @@ export type HostRow = {
 export type PhotoRow = { profile_id: string; blurhash: string; position: number };
 
 /** Columns the app is allowed to write (see the grants in the migration). */
-export type WritableProfileRow = Omit<ProfileRow, 'verified_at' | 'video_intro_path' | 'last_active_at'>;
+export type WritableProfileRow = Omit<
+  ProfileRow,
+  'verified_at' | 'video_intro_path' | 'last_active_at' | 'anthem' | 'top_artists'
+>;
 
 const orNull = (s: string) => (s ? s : null);
 
@@ -154,6 +161,8 @@ export function rowsToDraftPatch(row: ProfileRow, host: HostRow | null, current:
     requirements: requirementsFrom(row, current.requirements),
     host: host ? hostFrom(host, current.host.hasHostPass) : current.host,
     answers: row.answers ?? {},
+    anthem: asTrack(row.anthem),
+    topArtists: asArtists(row.top_artists),
   };
 }
 
@@ -210,6 +219,8 @@ export function rowToProfile(
       : requirements,
     host: host ? hostFrom(host, true) : undefined,
     answers: row.answers ?? {},
+    anthem: asTrack(row.anthem) ?? undefined,
+    topArtists: asArtists(row.top_artists),
     lastActiveAt: row.last_active_at ?? now.toISOString(),
   };
 }

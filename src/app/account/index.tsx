@@ -78,6 +78,15 @@ function ProfileRows() {
         title="How you live"
         summary={`${answered} of ${QUESTIONS.length} answered${d.interests.length ? ` · ${d.interests.length} interests` : ''}`}
         href={editHref('lifestyle')}
+      />
+      <EditRow
+        title="Your music"
+        summary={
+          [d.anthem ? `Anthem: ${d.anthem.title}` : '', d.topArtists?.length ? `${d.topArtists.length} artists` : '']
+            .filter(Boolean)
+            .join(' · ') || 'Add your anthem and top artists'
+        }
+        href="/account/music"
         last
       />
     </Card>

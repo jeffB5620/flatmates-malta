@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { Answer, HostDetails, Profile, QuestionId, Requirements, Role } from '@/features/matching/types';
+import type { MusicArtist, MusicTrack } from '@/features/music/types';
 import { ageFrom } from '@/lib/dates';
 
 // The profile being filled in during onboarding, saved on the phone.
@@ -21,6 +22,9 @@ export type Draft = {
   requirements: Requirements;
   host: HostDetails;
   answers: Partial<Record<QuestionId, Answer>>;
+  /** "My anthem" and "Top artists". Saved on their own, from the Your music screen. */
+  anthem: MusicTrack | null;
+  topArtists: MusicArtist[];
   onboarded: boolean;
   /** People this user tapped "Interested" on (free tier allows 3). */
   interestedIds: string[];
@@ -71,6 +75,8 @@ const initial: Draft = {
     hasHostPass: false,
   },
   answers: {},
+  anthem: null,
+  topArtists: [],
   onboarded: false,
   interestedIds: [],
   hasPass: false,
@@ -125,6 +131,8 @@ export function draftToProfile(d: Draft): Profile {
         : d.requirements,
     host: d.role === 'host' ? d.host : undefined,
     answers: d.answers,
+    anthem: d.anthem ?? undefined,
+    topArtists: d.topArtists ?? [],
     lastActiveAt: new Date().toISOString(),
   };
 }

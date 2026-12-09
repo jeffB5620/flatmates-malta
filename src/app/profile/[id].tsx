@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { BlurredPhotoStrip, OpenPhotos } from '@/components/BlurredPhotos';
+import { MusicSection } from '@/components/Music';
 import { RoomieAction, RoomieTag } from '@/components/Roomie';
 import { Badge, Body, Button, ButtonRow, Card, Heading, Screen, Section } from '@/components/ui';
 import { useConnectionState, useShowInterest } from '@/features/matching/connections';
@@ -324,6 +325,13 @@ export default function ProfileScreen() {
           </View>
         </Section>
       ) : null}
+
+      <MusicSection
+        name={p.firstName}
+        anthem={p.anthem}
+        artists={p.topArtists ?? []}
+        sharedArtistIds={new Set((viewer.topArtists ?? []).map((a) => a.id))}
+      />
 
       {p.referencesCount > 0 ? (
         <Section title="References">

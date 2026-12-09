@@ -100,7 +100,10 @@ export function scorePair(viewer: Profile, other: Profile): Omit<Match, 'profile
   }
 
   const base = weights === 0 ? 0 : (total / weights) * 95;
-  const shared = viewer.interests.filter((i) => other.interests.includes(i)).length;
+  const theirArtists = new Set((other.topArtists ?? []).map((a) => a.id));
+  const shared =
+    viewer.interests.filter((i) => other.interests.includes(i)).length +
+    (viewer.topArtists ?? []).filter((a) => theirArtists.has(a.id)).length;
   const score = Math.round(Math.min(100, base + Math.min(5, shared)));
   const strengths = fits
     .sort((x, y) => y.strength - x.strength)
