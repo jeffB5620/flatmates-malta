@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth/store';
 import { QUESTIONS } from '@/features/matching/questions';
 import { useDraft } from '@/features/profile/draft';
 import { editHref } from '@/features/profile/edit';
+import { useMyRoomies } from '@/features/roomies/actions';
 import { ageFrom, formatDate } from '@/lib/dates';
 import { colors, fonts, space } from '@/theme';
 
@@ -83,11 +84,28 @@ function ProfileRows() {
   );
 }
 
+function RoomieRow() {
+  const mine = useMyRoomies();
+  const summary = mine.link
+    ? `${mine.link.roomieName} · ${mine.link.plan === 'have_flat' ? 'you have a flat' : 'finding a flat together'}`
+    : mine.incoming.length
+      ? `${mine.incoming.length} request${mine.incoming.length > 1 ? 's' : ''} waiting for you`
+      : mine.outgoing.length
+        ? 'Request sent'
+        : 'Link up with someone you matched with';
+  return (
+    <Card style={styles.rows}>
+      <EditRow title={mine.link ? 'Your roomie' : 'Add a roomie'} summary={summary} href="/account/roomie" last />
+    </Card>
+  );
+}
+
 const PROVIDER_LABEL = { email: 'email and password', apple: 'Apple', google: 'Google' } as const;
 
 export default function AccountScreen() {
   const account = useAuth((s) => s.account);
   const firstName = useDraft((s) => s.firstName);
+  const role = useDraft((s) => s.role);
   const [busy, setBusy] = useState(false);
 
   const leave = () => {
@@ -143,6 +161,12 @@ export default function AccountScreen() {
 
       <Label>Your profile</Label>
       <ProfileRows />
+      {role === 'seeker' ? (
+        <>
+          <Label>Roomies</Label>
+          <RoomieRow />
+        </>
+      ) : null}
 
       {account && !account.demo && (
         <Button title="Your photos" variant="secondary" onPress={() => router.push('/account/photos')} />

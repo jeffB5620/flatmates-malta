@@ -6,6 +6,7 @@ import { useAuth } from '@/features/auth/store';
 import type { Profile } from '@/features/matching/types';
 import { refreshMyPasses } from '@/features/profile/sync';
 import { rowToProfile, type HostRow, type PhotoRow, type ProfileRow } from '@/features/profile/rows';
+import { attachRoomies, type RoomieRow } from '@/features/roomies/links';
 import { supabase } from '@/lib/supabase';
 
 // Everyone the app can show you, and who has said Interested in you.
@@ -15,6 +16,8 @@ type PeopleState = {
   people: Profile[];
   /** Ids of people who said Interested in you. Interested back makes a match. */
   incomingIds: string[];
+  /** Roomie links you can see: everyone's accepted ones, and requests to or from you. */
+  roomieRows: RoomieRow[];
   loading: boolean;
   error: string | null;
   /** People you blocked on this phone, kept out even before the server list reloads. */
@@ -29,7 +32,13 @@ function realUserId(): string | null {
 }
 
 function demoState() {
-  return { people: demoProfiles(), incomingIds: [...DEMO_INTERESTED_IN_YOU], loading: false, error: null };
+  return {
+    people: demoProfiles(),
+    incomingIds: [...DEMO_INTERESTED_IN_YOU],
+    roomieRows: [] as RoomieRow[],
+    loading: false,
+    error: null,
+  };
 }
 
 const without = (people: Profile[], hiddenIds: string[]) => people.filter((p) => !hiddenIds.includes(p.id));
@@ -50,11 +59,12 @@ export const usePeople = create<PeopleState>()((set, get) => ({
     }
     set({ loading: true, error: null });
     // Row level security already hides blocked people, unpaid or unverified rooms, and unapproved photos.
-    const [profiles, hosts, photos, incoming] = await Promise.all([
+    const [profiles, hosts, photos, incoming, roomies] = await Promise.all([
       supabase.from('profiles').select('*').neq('id', me).order('last_active_at', { ascending: false }).limit(500),
       supabase.from('host_details').select('*').neq('profile_id', me),
       supabase.from('profile_photos').select('profile_id, blurhash, position').eq('approved', true),
       supabase.from('interests').select('from_id').eq('to_id', me).eq('status', 'interested'),
+      supabase.from('roomies').select('*'),
     ]);
     const failed = profiles.error ?? hosts.error ?? photos.error ?? incoming.error;
     if (failed) {
@@ -66,8 +76,11 @@ export const usePeople = create<PeopleState>()((set, get) => ({
     const people = (profiles.data as ProfileRow[])
       .map((row) => rowToProfile(row, hostById.get(row.id) ?? null, photos.data as PhotoRow[], now))
       .filter((p): p is Profile => p !== null);
+    // Roomies are an extra: if they can't load, people still show, just without the roomie tags.
+    const roomieRows = (roomies.data ?? []) as RoomieRow[];
     set({
-      people: without(people, get().hiddenIds),
+      people: without(attachRoomies(people, roomieRows), get().hiddenIds),
+      roomieRows,
       incomingIds: (incoming.data ?? []).map((r) => r.from_id as string),
       loading: false,
     });

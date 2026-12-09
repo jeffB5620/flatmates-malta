@@ -11,6 +11,7 @@ import { useConnectionState, useMatchedIds, useShowInterest } from '@/features/m
 import { rankMatches } from '@/features/matching/engine';
 import type { Match } from '@/features/matching/types';
 import { findPerson, usePeople } from '@/features/people/store';
+import { useMyRoomies } from '@/features/roomies/actions';
 import { draftToProfile, useDraft } from '@/features/profile/draft';
 import { formatDate } from '@/lib/dates';
 import { isBackendConfigured } from '@/lib/supabase';
@@ -64,7 +65,8 @@ function MatchCard({ m, onInterested, onSkip }: { m: Match; onInterested: () => 
         />
 
         <View style={styles.badges}>
-          {h ? <Badge label="Has a room" tone="terracotta" /> : null}
+          {h || p.roomie?.flat ? <Badge label="Has a room" tone="terracotta" /> : null}
+          {p.roomie ? <Badge label={`+ roomie ${p.roomie.roomieName}`} /> : null}
           {p.verified ? <Badge label="Verified" tone="good" /> : null}
           {p.referencesCount > 0 ? (
             <Badge label={`${p.referencesCount} reference${p.referencesCount > 1 ? 's' : ''}`} />
@@ -72,7 +74,13 @@ function MatchCard({ m, onInterested, onSkip }: { m: Match; onInterested: () => 
           {p.hasVideoIntro ? <Badge label="Video intro" /> : null}
         </View>
 
-        {h ? (
+        {p.roomie?.flat ? (
+          <Text style={styles.roomFacts}>
+            Room in their flat: {p.roomie.flat.area} · €{p.roomie.flat.rent}/month
+            {p.roomie.flat.billsIncluded ? ' incl. bills' : ''} · from {formatDate(p.roomie.flat.availableFrom)} · you’d
+            live with {p.firstName} and {p.roomie.roomieName}
+          </Text>
+        ) : h ? (
           <View style={styles.room}>
             <Text style={styles.headline}>“{h.headline}”</Text>
             <Text style={styles.roomFacts}>
@@ -166,11 +174,25 @@ export default function MatchesScreen() {
   const people = usePeople((s) => s.people);
   const usingDemoPeople = useAuth((s) => !isBackendConfigured || !s.account || s.account.demo);
 
+  const myRoomie = useMyRoomies().link;
   const matches = useMemo(
-    () => rankMatches(draftToProfile(draft), people).filter((m) => !skipped.includes(m.profile.id)),
+    () =>
+      rankMatches({ ...draftToProfile(draft), roomie: myRoomie }, people).filter(
+        (m) => !skipped.includes(m.profile.id),
+      ),
     // Re-rank only when the answers that matching uses change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [draft.role, draft.requirements, draft.host, draft.answers, draft.interests, draft.gender, skipped, people],
+    [
+      draft.role,
+      draft.requirements,
+      draft.host,
+      draft.answers,
+      draft.interests,
+      draft.gender,
+      skipped,
+      people,
+      myRoomie,
+    ],
   );
 
   const onInterested = useShowInterest((id) => {

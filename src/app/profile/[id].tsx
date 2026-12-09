@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { BlurredPhotoStrip, OpenPhotos } from '@/components/BlurredPhotos';
+import { RoomieAction, RoomieTag } from '@/components/Roomie';
 import { Badge, Body, Button, ButtonRow, Card, Heading, Screen, Section } from '@/components/ui';
 import { useConnectionState, useShowInterest } from '@/features/matching/connections';
 import { scorePair } from '@/features/matching/engine';
@@ -196,6 +197,8 @@ export default function ProfileScreen() {
         {p.hasVideoIntro ? <Badge label="Video intro" /> : null}
       </View>
 
+      <RoomieTag p={p} />
+
       {p.bio ? <Body>{p.bio}</Body> : null}
 
       {p.hasVideoIntro ? (
@@ -231,6 +234,18 @@ export default function ProfileScreen() {
             />
           </Card>
         </Section>
+      ) : p.roomie?.flat ? (
+        <Section title={`${p.firstName} and ${p.roomie.roomieName}’s flat`}>
+          <Card style={{ gap: space.sm }}>
+            <Fact label="Area" value={p.roomie.flat.area} />
+            <Fact
+              label="Rent"
+              value={`€${p.roomie.flat.rent} a month${p.roomie.flat.billsIncluded ? ', bills included' : ', plus bills'}`}
+            />
+            <Fact label="Room free from" value={formatDate(p.roomie.flat.availableFrom)} />
+            <Fact label="You’d live with" value={`${p.firstName} and ${p.roomie.roomieName}`} />
+          </Card>
+        </Section>
       ) : (
         <Section title="What they’re looking for">
           <Card style={{ gap: space.sm }}>
@@ -241,6 +256,10 @@ export default function ProfileScreen() {
           </Card>
         </Section>
       )}
+
+      {viewer.role === 'seeker' && p.role === 'seeker' && (state === 'connected' || state === 'locked') ? (
+        <RoomieAction p={p} />
+      ) : null}
 
       <Section title="Living together">
         <Card style={{ gap: space.sm }}>

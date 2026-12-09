@@ -217,3 +217,60 @@ describe('move-in dates match by month', () => {
     assert.ok(!scorePair(person('a'), close).warnings.some((w) => w.startsWith('Dates')));
   });
 });
+
+describe('roomies', () => {
+  const link = (roomieId: string, over: Partial<NonNullable<Profile['roomie']>> = {}) => ({
+    linkId: 'l',
+    roomieId,
+    roomieName: roomieId,
+    plan: 'find_flat' as const,
+    ...over,
+  });
+  const flat = { area: 'Sliema' as const, rent: 650, billsIncluded: true, availableFrom: '2027-01-15' };
+
+  it('never shows you your own roomie', () => {
+    const me = person('me', { roomie: link('ana') });
+    const list = rankMatches(me, [person('ana', { roomie: link('me') }), person('third')], NOW);
+    assert.deepEqual(
+      list.map((m) => m.profile.id),
+      ['third'],
+    );
+  });
+
+  it('doesn’t match a pair with another pair', () => {
+    const me = person('me', { roomie: link('ana') });
+    const list = rankMatches(me, [person('ana', { roomie: link('me') }), person('bo', { roomie: link('cy') })], NOW);
+    assert.equal(list.length, 0);
+  });
+
+  it('shows a pair with a flat to seekers it fits, not to hosts', () => {
+    const pairMember = person('ana', { roomie: link('ben', { plan: 'have_flat', flat }) }, { budgetMax: 300 });
+    // The pair member's own budget doesn't matter: the flat does.
+    assert.equal(rankMatches(person('me'), [pairMember], NOW).length, 1);
+    assert.equal(rankMatches(person('me', {}, { budgetMax: 600 }), [pairMember], NOW).length, 0);
+    assert.equal(rankMatches(person('me', {}, { areas: ['Gozo'] }), [pairMember], NOW).length, 0);
+    assert.equal(rankMatches(host('h'), [pairMember], NOW).length, 0);
+  });
+
+  it('checks a third person against both roomies', () => {
+    const ana = person('ana', { roomie: link('ben', { plan: 'have_flat', flat }) });
+    const ben = person('ben', { roomie: link('ana', { plan: 'have_flat', flat }), gender: 'man' });
+    const me = person('me', {}, { genderPref: 'women' });
+    assert.equal(rankMatches(me, [ana, ben], NOW).length, 0);
+  });
+
+  it('a pair looking for a flat only sees hosts with two free rooms', () => {
+    const me = person('me', { roomie: link('ana') });
+    assert.equal(rankMatches(me, [host('one', { roomsFree: 1, hasHostPass: true })], NOW).length, 0);
+    assert.equal(rankMatches(me, [host('two', { roomsFree: 2, hasHostPass: true })], NOW).length, 1);
+  });
+
+  it('averages the score over both roomies', () => {
+    const q = (value: 1 | 5) => ({ social: { value, importance: 'medium' as const } });
+    const me = person('me', { answers: q(1) });
+    const ana = person('ana', { answers: q(1), roomie: link('ben') });
+    const ben = person('ben', { answers: q(5), roomie: link('ana') });
+    const m = rankMatches(me, [ana, ben], NOW).find((x) => x.profile.id === 'ana');
+    assert.equal(m?.score, Math.round((95 + 0) / 2));
+  });
+});

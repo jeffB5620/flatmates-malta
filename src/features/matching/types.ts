@@ -68,6 +68,22 @@ export type HostDetails = {
   roomPhotoHashes?: string[];
 };
 
+export type RoomiePlan = 'find_flat' | 'have_flat';
+
+/** The flat a roomie pair already has, with one room free for a third person. */
+export type RoomieFlat = { area: Area; rent: number; billsIncluded: boolean; availableFrom: string };
+
+/** Two seekers linked as roomies, looking for a third person together. */
+export type RoomieLink = {
+  /** Row id in the roomies table. */
+  linkId: string;
+  roomieId: string;
+  roomieName: string;
+  plan: RoomiePlan;
+  /** Only when plan is 'have_flat'. */
+  flat?: RoomieFlat;
+};
+
 export type Profile = {
   id: string;
   role: Role;
@@ -91,6 +107,8 @@ export type Profile = {
   answers: Partial<Record<QuestionId, Answer>>;
   /** ISO timestamp. */
   lastActiveAt: string;
+  /** Set when this person is linked with a roomie. */
+  roomie?: RoomieLink;
 };
 
 export type Match = {

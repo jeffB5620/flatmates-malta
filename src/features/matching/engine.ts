@@ -2,7 +2,7 @@
 // Pure functions, no I/O, so the same rules can later run in a Supabase function.
 
 import { QUESTIONS } from './questions.ts';
-import type { Answer, Importance, Match, Profile, Stay } from './types.ts';
+import type { Answer, Importance, Match, Profile, RoomieFlat, Stay } from './types.ts';
 import { daysBetween, formatDate, monthOf } from '../../lib/dates.ts';
 
 const WEIGHT: Record<Importance, number> = { low: 1, medium: 2, high: 3 };
@@ -110,16 +110,81 @@ export function scorePair(viewer: Profile, other: Profile): Omit<Match, 'profile
 }
 
 function moveInDate(p: Profile): string {
+  if (p.roomie?.plan === 'have_flat' && p.roomie.flat) return p.roomie.flat.availableFrom;
   return p.role === 'host' && p.host ? p.host.availableFrom : p.requirements.moveInEarliest;
+}
+
+function seekerFitsFlat(seeker: Profile, flat: RoomieFlat): boolean {
+  const r = seeker.requirements;
+  if (r.budgetMax < flat.rent) return false;
+  if (r.areas.length > 0 && !r.areas.includes(flat.area)) return false;
+  return monthOf(flat.availableFrom) <= monthOf(r.moveInLatest);
+}
+
+function present<T>(x: T | undefined): x is T {
+  return x !== undefined;
+}
+
+/**
+ * Who sits on each side of a match: a person, plus their roomie when linked and loaded.
+ * Roomies are two seekers looking for a third person, so a match is that third person.
+ */
+function sides(viewer: Profile, c: Profile, find: (id: string) => Profile | undefined) {
+  const mine = [viewer, viewer.roomie ? find(viewer.roomie.roomieId) : undefined].filter(present);
+  const theirs = [c, c.roomie ? find(c.roomie.roomieId) : undefined].filter(present);
+  return { mine, theirs };
+}
+
+/** Hard requirements, with roomie pairs taken into account. */
+export function allowedMatch(viewer: Profile, c: Profile, find: (id: string) => Profile | undefined): boolean {
+  if (viewer.id === c.id || viewer.roomie?.roomieId === c.id) return false;
+  const vr = viewer.roomie;
+  const cr = c.roomie;
+  // A pair is looking for one more person, not for another pair.
+  if (vr && cr) return false;
+  const { mine, theirs } = sides(viewer, c, find);
+  if (vr?.plan === 'have_flat' || cr?.plan === 'have_flat') {
+    // The pair's flat takes the place of a host's room; hosts don't see it.
+    const flat = vr ? vr.flat : cr?.flat;
+    if (!flat || viewer.role === 'host' || c.role === 'host') return false;
+    const seeker = vr ? c : viewer;
+    const pair = vr ? mine : theirs;
+    const getsOn = pair.every(
+      (p) =>
+        acceptsGender(p, seeker) && acceptsGender(seeker, p) && acceptsHabits(p, seeker) && acceptsHabits(seeker, p),
+    );
+    return getsOn && seekerFitsFlat(seeker, flat);
+  }
+  if (vr || cr) {
+    // A pair looking for a flat and a third person needs at least two free rooms in a host's flat.
+    const host = viewer.role === 'host' ? viewer : c.role === 'host' ? c : undefined;
+    if (host && (host.host?.roomsFree ?? 0) < 2) return false;
+  }
+  return mine.every((m) => theirs.every((t) => passesFilters(m, t)));
+}
+
+/** Score for a match: averaged over everyone on both sides when roomies are involved. */
+export function scoreMatch(
+  viewer: Profile,
+  c: Profile,
+  find: (id: string) => Profile | undefined,
+): Omit<Match, 'profile'> {
+  const main = scorePair(viewer, c);
+  const { mine, theirs } = sides(viewer, c, find);
+  if (mine.length === 1 && theirs.length === 1) return main;
+  const scores = mine.flatMap((m) => theirs.map((t) => (m === viewer && t === c ? main.score : scorePair(m, t).score)));
+  return { ...main, score: Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) };
 }
 
 /** The viewer's match list, best first. */
 export function rankMatches(viewer: Profile, candidates: Profile[], now: Date = new Date()): Match[] {
   const cutoff = now.getTime() - INACTIVE_DAYS * DAY_MS;
+  const byId = new Map(candidates.map((c) => [c.id, c]));
+  const find = (id: string) => byId.get(id);
   const matches = candidates
     .filter((c) => Date.parse(c.lastActiveAt) >= cutoff)
-    .filter((c) => passesFilters(viewer, c))
-    .map((c) => ({ profile: c, ...scorePair(viewer, c) }));
+    .filter((c) => allowedMatch(viewer, c, find))
+    .map((c) => ({ profile: c, ...scoreMatch(viewer, c, find) }));
 
   const tier = (m: Match) => {
     if (viewer.role !== 'seeker' || m.profile.role !== 'host') return 2;
