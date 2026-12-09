@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Body, Button, Card } from '@/components/ui';
@@ -17,8 +17,11 @@ const ROWS: { key: keyof PushPrefs; title: string; hint: string }[] = [
 export function NotificationSettings() {
   const userId = useAuth((s) => (s.account && !s.account.demo ? s.account.id : null));
   const [status, setStatus] = useState<PushStatus | null>(null);
-  const [prefs, setPrefs] = useState<PushPrefs | null>(null);
+  // Starts as "all on" (the default) so the switches always work; saved choices replace it when they arrive.
+  const [prefs, setPrefs] = useState<PushPrefs>(ALL_ON);
   const [error, setError] = useState<string | null>(null);
+  /** Set once the person flips a switch, so a late load doesn't undo what they just chose. */
+  const touched = useRef(false);
 
   // Check the phone's permission again when coming back from the Settings app.
   useEffect(() => {
@@ -31,19 +34,19 @@ export function NotificationSettings() {
 
   useEffect(() => {
     if (!userId) return;
-    let active = true;
+    touched.current = false;
     loadPushPrefs(userId)
-      .then((p) => active && setPrefs(p))
-      .catch(() => active && setPrefs(ALL_ON));
-    return () => {
-      active = false;
-    };
+      .then((p) => {
+        if (!touched.current) setPrefs(p);
+      })
+      .catch(() => setError('Couldn’t load your choices. Check your connection.'));
   }, [userId]);
 
   if (!userId) return null;
 
   const toggle = async (key: keyof PushPrefs, value: boolean) => {
-    const before = prefs ?? ALL_ON;
+    touched.current = true;
+    const before = prefs;
     const next = { ...before, [key]: value };
     setPrefs(next);
     setError(null);
@@ -78,8 +81,7 @@ export function NotificationSettings() {
             </View>
             <Switch
               accessibilityLabel={`${row.title} notifications`}
-              value={(prefs ?? ALL_ON)[row.key]}
-              disabled={prefs === null}
+              value={prefs[row.key]}
               onValueChange={(v) => void toggle(row.key, v)}
               trackColor={{ true: colors.navy, false: colors.line }}
             />
