@@ -10,7 +10,7 @@
     "ios": {
       "bundleIdentifier": "com.jeffbuttigieg.flatmates",
       "appleTeamId": "7HZJ8R5WK5",
-      "buildNumber": "7",
+      "buildNumber": "8",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
