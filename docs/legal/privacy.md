@@ -27,7 +27,6 @@ Flatmates Malta is an app that matches people looking for a room in Malta with e
 - Chat messages, places and meet-ups you share in chat.
 - Reports you send about other people.
 - Your passes: which pass, when it started and ends, and the store's transaction number. We never see your card details.
-- If you ask us to pass your group to an estate agent: the budget, areas, move-in dates and number of people you agreed to share, and when you agreed.
 
 **What we don't collect**
 
@@ -35,13 +34,12 @@ We don't use your phone's location, contacts, microphone or camera. We have no a
 
 ## Why we use it, and on what basis
 
-| What for                                                                                                     | Legal basis                                                                     |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Running your account, showing your profile, matching you and letting you chat                                | Our contract with you (the terms of use)                                        |
-| Selling and checking passes                                                                                  | Our contract with you                                                           |
-| Keeping people safe: hiding messages that ask for money before a viewing, handling reports, enforcing blocks | Our legitimate interest in a safe service, and the contract                     |
-| Passing your details to an estate agent                                                                      | Your consent, given in the app each time. You can withdraw it by contacting us. |
-| Keeping records the law requires (for example, of payments)                                                  | Legal obligation                                                                |
+| What for                                                                                                     | Legal basis                                                 |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| Running your account, showing your profile, matching you and letting you chat                                | Our contract with you (the terms of use)                    |
+| Selling and checking passes                                                                                  | Our contract with you                                       |
+| Keeping people safe: hiding messages that ask for money before a viewing, handling reports, enforcing blocks | Our legitimate interest in a safe service, and the contract |
+| Keeping records the law requires (for example, of payments)                                                  | Legal obligation                                            |
 
 We don't use your data for automated decisions that have legal or similarly significant effects on you. Matching only decides the order in which people are shown.
 
@@ -55,7 +53,6 @@ We don't use your data for automated decisions that have legal or similarly sign
 - **RevenueCat**: records your in-app purchases so the app knows you have a pass.
 - **Apple and Google**: sign-in, if you choose it, and payment through the App Store or Google Play. Their own privacy policies apply to that.
 - **Apple Music search**: when you search for a song or artist, the search words go to Apple to find it. Nothing that identifies you is sent with them.
-- **Estate agents**: only if you ask us to pass your group to one, and only the details you agreed to share.
 
 Some of these companies are based in, or use services in, the United States. Where data leaves the EU, it is protected by the European Commission's standard contractual clauses or the EU–US Data Privacy Framework.
 
@@ -63,7 +60,7 @@ We don't sell your data and don't share it for advertising. We may share data if
 
 ## How long we keep it
 
-We keep your data while you have an account. When you delete your account (Account → Delete account), we delete your profile, photos, matches, chat memberships and passes straight away. Messages you sent stay in the other person's chat, but no longer show who sent them. Reports and agent requests are kept with your name removed, for safety and our records. Payment records are kept as long as tax law requires.
+We keep your data while you have an account. When you delete your account (Account → Delete account), we delete your profile, photos, matches, chat memberships and passes straight away. Messages you sent stay in the other person's chat, but no longer show who sent them. Reports are kept with your name removed, for safety and our records. Payment records are kept as long as tax law requires.
 
 ## Your rights
 

@@ -21,9 +21,9 @@ const CONTENT: Record<
     body: 'One payment covers three months. That’s how long most people need to find their flatmates.',
     benefits: [
       ['See your matches', 'Photos, full profile and how you compare, as soon as you both say Interested.'],
-      ['Chat and plan viewings', 'Message your matches, share flats you find and form a group of up to 4.'],
+      ['Chat and plan viewings', 'Message your matches, share flats you find and suggest a meet-up.'],
+      ['Find a third with your roomie', 'Start a group chat with your roomie and someone you matched with.'],
       ['Unlimited Interested', 'Free accounts can show interest in 3 people.'],
-      ['Help from an agent', 'Ask us to pass your group to a vetted agent who finds the flat.'],
     ],
   },
   host: {
@@ -33,7 +33,7 @@ const CONTENT: Record<
     benefits: [
       ['Shown first', 'People looking for a room see hosts before anyone else, in your area and budget.'],
       ['See and chat with matches', 'Photos, full profile and chat with everyone who matches you.'],
-      ['Promote your room', 'Your headline on every card, a share link for social media, and an optional Boost.'],
+      ['Your headline on every card', 'People see your headline, rent and area before they open your profile.'],
       ['Your flat stays private', 'Room photos and the address are shared only in chat, with people you choose.'],
     ],
   },

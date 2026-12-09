@@ -119,20 +119,7 @@ export default function ProfileScreen() {
   const sharedInterests = new Set(viewer.interests);
 
   const footer = connected ? (
-    <ButtonRow>
-      <Button title="Message" onPress={() => router.push({ pathname: '/chat/[id]', params: { id: p.id } })} grow={2} />
-      <Button
-        title="Find an agent"
-        variant="secondary"
-        onPress={() =>
-          Alert.alert(
-            'Get help from an agent',
-            `We’ll pass your details to a vetted agent who finds a flat for you and ${p.firstName}. Coming with the backend.`,
-          )
-        }
-        grow={1.4}
-      />
-    </ButtonRow>
+    <Button title="Message" onPress={() => router.push({ pathname: '/chat/[id]', params: { id: p.id } })} />
   ) : state === 'locked' ? (
     <Button title={`Get the pass to see ${p.firstName}`} onPress={() => router.push('/pass')} />
   ) : state === 'waiting' ? (

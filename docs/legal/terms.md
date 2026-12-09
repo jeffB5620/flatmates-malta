@@ -40,30 +40,26 @@ A pass is a one-off payment through the App Store or Google Play. It does not re
 
 Payments and refunds are handled by Apple or Google under their terms. If you live in the EU, you have a 14-day right to withdraw from a purchase. By starting to use a pass straight away, you agree that this right ends once the pass is active.
 
-## 6. Help from an agent
-
-If you ask, we pass your group's details to an estate agent we work with. Any agreement you then make is between you and the agent. The agent may charge a fee, and must tell you what it is before you agree to anything.
-
-## 7. Safety
+## 6. Safety
 
 People in the app are not checked by us unless the app says so. Be careful: meet in a public place first, never pay before seeing a room in person, and tell us about anything that worries you. In an emergency, call 112.
 
-## 8. Our responsibility
+## 7. Our responsibility
 
 We try to keep the app working and safe, but we can't promise it will always be available or free of errors. We are not responsible for what other people say or do, or for any rental agreement or loss that comes from meeting someone through the app, except where the law says we can't limit our responsibility (for example for death or personal injury caused by our negligence, or for fraud). Nothing in these terms takes away your rights as a consumer.
 
-## 9. Closing your account
+## 8. Closing your account
 
 You can delete your account at any time in Account → Delete account. A pass you've already used isn't refunded when you delete your account, except where the law requires it.
 
-## 10. Changes
+## 9. Changes
 
 We may update these terms. If a change matters, we'll tell you in the app before it applies. If you keep using the app after that, the new terms apply.
 
-## 11. Law and disputes
+## 10. Law and disputes
 
 These terms are governed by the law of Malta. If you live in another EU country, you also keep the protection of its consumer law, and you can bring a claim in your own country's courts. You can also use the EU's online dispute resolution service.
 
-## 12. Contact
+## 11. Contact
 
 Questions or complaints: jeff@jeffbuttigieg.com.
