@@ -66,4 +66,4 @@ These terms are governed by the law of Malta. If you live in another EU country,
 
 ## 12. Contact
 
-Questions or complaints: [support email].
+Questions or complaints: jeff@jeffbuttigieg.com.

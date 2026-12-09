@@ -4,7 +4,7 @@ _Last updated: 9 December 2026_
 
 Flatmates Malta is an app that matches people looking for a room in Malta with each other and with people who have a room to fill. This policy explains what we collect, why, who else handles it, and what you can do about it.
 
-**Who we are.** The app is run by Jeff Buttigieg, Malta ("we"). We decide how your data is used, so under the EU General Data Protection Regulation (GDPR) we are the data controller. Contact us at [support email] about anything in this policy.
+**Who we are.** The app is run by Jeff Buttigieg, Malta ("we"). We decide how your data is used, so under the EU General Data Protection Regulation (GDPR) we are the data controller. Contact us at jeff@jeffbuttigieg.com about anything in this policy.
 
 ## What we collect
 
@@ -67,7 +67,7 @@ We keep your data while you have an account. When you delete your account (Accou
 
 ## Your rights
 
-You can ask us to see, correct, delete or move your data, object to how we use it, or limit it. Most of this you can do yourself in the app: edit your profile in Account, and delete everything with Delete account. For anything else, email [support email]. We'll answer within one month.
+You can ask us to see, correct, delete or move your data, object to how we use it, or limit it. Most of this you can do yourself in the app: edit your profile in Account, and delete everything with Delete account. For anything else, email jeff@jeffbuttigieg.com. We'll answer within one month.
 
 If you're not happy with our answer, you can complain to Malta's data protection authority, the Information and Data Protection Commissioner (idpc.org.mt), or the authority where you live.
 

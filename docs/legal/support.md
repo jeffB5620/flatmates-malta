@@ -10,7 +10,7 @@ Find a flatmate in Malta: people looking for a room match with each other, and w
 
 **Delete your account:** in the app, go to Account → Delete account.
 
-**Anything else:** email [support email]. We usually answer within one working day.
+**Anything else:** email jeff@jeffbuttigieg.com. We usually answer within one working day.
 
 ## Legal
 
