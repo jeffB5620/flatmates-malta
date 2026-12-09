@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Body, Button, Card, Chip, ChipGroup, Heading, Progress, Screen, Section } from '@/components/ui';
-import { INTERESTS, QUESTIONS, type Question } from '@/features/matching/questions';
+import { INTEREST_GROUPS, MAX_INTERESTS, QUESTIONS, type Question } from '@/features/matching/questions';
 import type { Answer, Importance } from '@/features/matching/types';
 import { useAuth } from '@/features/auth/store';
 import { useDraft } from '@/features/profile/draft';
@@ -104,11 +104,28 @@ export default function LifestyleScreen() {
         <QuestionCard key={q.id} q={q} />
       ))}
       <Section title="Interests (optional)">
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {INTERESTS.map((i) => (
-            <Chip key={i} label={i} selected={interests.includes(i)} onPress={() => toggleInterest(i)} />
-          ))}
-        </View>
+        <Body muted>
+          Pick up to {MAX_INTERESTS} so people can see what you’re into. {interests.length} of {MAX_INTERESTS} picked.
+        </Body>
+        {INTEREST_GROUPS.map((g) => (
+          <View key={g.title} style={{ gap: space.sm }}>
+            <Text style={styles.groupTitle}>{g.title}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              {g.tags.map((i) => {
+                const selected = interests.includes(i);
+                return (
+                  <Chip
+                    key={i}
+                    label={i}
+                    selected={selected}
+                    disabled={!selected && interests.length >= MAX_INTERESTS}
+                    onPress={() => toggleInterest(i)}
+                  />
+                );
+              })}
+            </View>
+          </View>
+        ))}
       </Section>
     </Screen>
   );
@@ -116,6 +133,7 @@ export default function LifestyleScreen() {
 
 const styles = StyleSheet.create({
   qTitle: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.navy },
+  groupTitle: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.navy, marginTop: space.sm },
   scale: {
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -16,15 +16,74 @@ export const QUESTIONS: readonly Question[] = [
   { id: 'drinking', title: 'Drinks at home', left: 'Normal for me', right: 'Rarely' },
 ];
 
-export const INTERESTS = [
-  'Music',
-  'Sport',
-  'Beach',
-  'Diving',
-  'Hiking',
-  'Gaming',
-  'Travel',
-  'Food',
-  'Films',
-  'Reading',
+/** Interests people can pick, grouped like the passions on dating apps. Stored as plain tags, so a tag's
+ * wording must never change once people have picked it (the original ten are kept as they were). */
+export const INTEREST_GROUPS = [
+  {
+    title: 'Food and drink',
+    tags: ['Food', 'Cooking', 'Baking', 'Coffee', 'Brunch', 'Wine', 'Craft beer', 'Cocktails', 'Vegetarian', 'Vegan'],
+  },
+  {
+    title: 'Gaming',
+    tags: ['Gaming', 'PlayStation', 'Xbox', 'Nintendo', 'PC gaming', 'Mobile games', 'Board games', 'Esports'],
+  },
+  {
+    title: 'Sports',
+    tags: [
+      'Sport',
+      'Football',
+      'Gym',
+      'Running',
+      'Swimming',
+      'Diving',
+      'Hiking',
+      'Cycling',
+      'Padel',
+      'Tennis',
+      'Sailing',
+      'Basketball',
+    ],
+  },
+  {
+    title: 'Wellness and lifestyle',
+    tags: [
+      'Yoga',
+      'Pilates',
+      'Meditation',
+      'Healthy eating',
+      'Beach',
+      'Travel',
+      'Reading',
+      'Films',
+      'Photography',
+      'Fashion',
+      'Plants',
+      'Volunteering',
+      'Dog lover',
+      'Cat lover',
+    ],
+  },
+  {
+    title: 'Listening',
+    tags: [
+      'Music',
+      'Live music',
+      'Festivals',
+      'Pop',
+      'Rock',
+      'Hip hop',
+      'R&B',
+      'Electronic',
+      'Techno',
+      'Indie',
+      'Jazz',
+      'Classical',
+      'Podcasts',
+    ],
+  },
 ] as const;
+
+export const INTERESTS = INTEREST_GROUPS.flatMap((g) => g.tags);
+
+/** Most interests one person can pick. */
+export const MAX_INTERESTS = 10;
