@@ -8,9 +8,41 @@ App: **Flatmates Malta**, bundle ID `com.jeffbuttigieg.flatmates`, version 1.0.0
 | #   | What                                                                                                       | Who                                       | Why                                                                 |
 | --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------- |
 | 5   | **A review account** for Apple: a seeker with a pass, already matched with someone, with a chat to look at | Jeff (steps under App Review information) | Reviewers must be able to see the paid features without paying.     |
-| 7   | **Screenshots**, 6.9-inch iPhone (1320 × 2868), 3 to 10 of them                                            | Claude takes them in the simulator        | Required. One set is enough: Apple scales them for smaller iPhones. |
+| 7   | **Screenshots**: 6 taken, in `docs/app-store-screenshots/`; upload them (steps under Screenshots)          | Jeff (App Store Connect)                  | Required. One set is enough: Apple scales them for smaller iPhones. |
 | 8   | Paid Apps agreement active, with bank and tax details                                                      | Jeff (App Store Connect → Business)       | The passes can't be sold without it. See payments-setup.md.         |
 | 9   | Both passes attached to the version under **In-App Purchases**, each with a review screenshot              | Jeff, with screenshots from Claude        | First-time in-app purchases are reviewed together with the app.     |
+
+## Screenshots
+
+Six screenshots for the 6.9-inch iPhone, each exactly 1320 × 2868, taken in the iOS Simulator
+(iPhone 18 Pro Max) with the app's demo people. No real person appears in them. Upload them in
+this order; the first two are the ones people see in search results.
+
+| Order | File                     | Shows                                                                  |
+| ----- | ------------------------ | ---------------------------------------------------------------------- |
+| 1     | `01-matches.png`         | Your matches: Giulia, 85% match, photos blurred until you both say yes |
+| 2     | `02-its-a-match.png`     | It's a match, with a Message button                                    |
+| 3     | `03-how-you-compare.png` | How you compare: you and Giulia side by side                           |
+| 4     | `04-the-room.png`        | The room from a host: Gzira, €650 a month with bills, free from 1 Jan  |
+| 5     | `05-chat.png`            | A chat with the flat shared in it and a meet-up suggested              |
+| 6     | `06-safety.png`          | Safety: "never pay before seeing the room", and Report or Block        |
+
+The demo photos are soft colour blurs, not real photos. Chat times (18:38 to 20:15) don't match
+the 09:41 status bar; Apple doesn't mind.
+
+**Uploading them** (one step at a time):
+
+1. Open the folder: in Finder, go to `Developer/GitHub/flatmates-mobile/docs/app-store-screenshots`.
+2. Go to appstoreconnect.apple.com and sign in.
+3. Click **Apps**, then **Flatmates Malta**.
+4. In the left column under **iOS App**, click the version (**1.0 Prepare for Submission**).
+5. Scroll to **Previews and Screenshots**. Make sure the **iPhone** tab is selected and the size
+   shown is **6.9" Display**.
+6. In Finder, select all six files (click `01-matches.png`, then Shift-click `06-safety.png`) and
+   drag them onto the screenshot box.
+7. Wait until all six have finished uploading. If they aren't in the order above, drag them
+   into order.
+8. Click **Save** at the top right.
 
 ## The listing
 
