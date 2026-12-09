@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 
 import { useAuthListener } from '@/features/auth/store';
 import { useChatSync } from '@/features/chat/remote';
+import { usePushNotifications } from '@/features/notifications/push';
 import { usePeopleLoader } from '@/features/people/store';
 import { colors, fonts } from '@/theme';
 
@@ -17,6 +18,7 @@ export default function RootLayout() {
   useAuthListener();
   usePeopleLoader();
   useChatSync();
+  usePushNotifications(loaded);
 
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync();

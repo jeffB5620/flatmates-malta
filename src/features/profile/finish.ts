@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
+import { askForPush } from '@/features/notifications/push';
 import { usePeople } from '@/features/people/store';
 
 import { useDraft } from './draft';
@@ -19,6 +20,8 @@ export async function finishOnboarding(): Promise<boolean> {
   }
   const d = useDraft.getState();
   void usePeople.getState().refresh();
+  // Now that the profile is saved, ask to send notifications (never on first launch).
+  void askForPush();
   if (d.role === 'host' && !d.host.hasHostPass) {
     router.replace('/host-pass');
     return true;
@@ -37,6 +40,7 @@ export async function afterSignIn() {
     Alert.alert('Couldn’t load your profile', e instanceof Error ? e.message : 'Try again.');
   }
   void usePeople.getState().refresh();
+  if (result !== 'none') void askForPush();
   router.dismissAll();
   if (result === 'needsHostPass') router.replace('/host-pass');
   else if (result === 'complete' || useDraft.getState().onboarded) router.replace('/matches');

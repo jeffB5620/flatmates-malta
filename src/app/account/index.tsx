@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { NotificationSettings } from '@/components/NotificationSettings';
 import { Body, Button, Card, Heading, Label, Screen } from '@/components/ui';
 import { deleteAccount, signOut } from '@/features/auth/api';
 import { useAuth } from '@/features/auth/store';
@@ -176,6 +177,12 @@ export default function AccountScreen() {
         <>
           <Label>Roomies</Label>
           <RoomieRow />
+        </>
+      ) : null}
+      {account && !account.demo ? (
+        <>
+          <Label>Notifications</Label>
+          <NotificationSettings />
         </>
       ) : null}
 

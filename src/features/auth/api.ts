@@ -3,6 +3,7 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Crypto from 'expo-crypto';
 
 import { useChat } from '@/features/chat/store';
+import { forgetThisPhone } from '@/features/notifications/push';
 import { useDraft } from '@/features/profile/draft';
 import { supabase } from '@/lib/supabase';
 
@@ -154,6 +155,8 @@ function clearLocalData() {
 }
 
 export async function signOut(): Promise<void> {
+  // Remove this phone's push token while still signed in, so the next person here gets none of ours.
+  await forgetThisPhone();
   if (supabase) await supabase.auth.signOut();
   clearLocalData();
 }
@@ -165,6 +168,8 @@ export async function signOut(): Promise<void> {
  */
 export async function deleteAccount(): Promise<{ ok: true } | { ok: false; message: string }> {
   if (supabase) {
+    // The account's push tokens also go with it on the server (they cascade from auth.users).
+    await forgetThisPhone();
     const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
     if (error) return { ok: false, message: 'Your account couldn’t be deleted. Try again, or contact us.' };
     await supabase.auth.signOut({ scope: 'local' });
