@@ -2,7 +2,7 @@
 
 _Last updated: 9 December 2026_
 
-These terms are the agreement between you and Jeff Buttigieg, Malta ("we"), who runs Flatmates Malta. By creating an account you agree to them. Please read them together with our privacy policy.
+These terms are the agreement between you and Jeff Buttigieg, Malta ("we"), who runs Flatmates Malta. By creating an account you agree to them. Please read them together with our [privacy policy](https://jeffbuttigieg.com/flatmates-malta/privacy/).
 
 ## 1. Who can use the app
 

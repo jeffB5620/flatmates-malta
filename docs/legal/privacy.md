@@ -27,6 +27,7 @@ Flatmates Malta is an app that matches people looking for a room in Malta with e
 - Chat messages, places and meet-ups you share in chat.
 - Reports you send about other people.
 - Your passes: which pass, when it started and ends, and the store's transaction number. We never see your card details.
+- If you allow notifications: a push token for your phone, so we can send you notifications, and your choices for which ones you want. The token is deleted when you sign out or delete your account.
 
 **What we don't collect**
 
@@ -52,6 +53,7 @@ We don't use your data for automated decisions that have legal or similarly sign
 - **Supabase**: our database, sign-in and photo storage, hosted in the EU (Ireland).
 - **RevenueCat**: records your in-app purchases so the app knows you have a pass.
 - **Apple and Google**: sign-in, if you choose it, and payment through the App Store or Google Play. Their own privacy policies apply to that.
+- **Expo**: delivers notifications to your phone, through Apple and Google. It gets your phone's push token and the notification itself, which names the other person by first name only and never includes your messages.
 - **Apple Music search**: when you search for a song or artist, the search words go to Apple to find it. Nothing that identifies you is sent with them.
 
 Some of these companies are based in, or use services in, the United States. Where data leaves the EU, it is protected by the European Commission's standard contractual clauses or the EU–US Data Privacy Framework.

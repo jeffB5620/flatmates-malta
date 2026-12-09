@@ -7,10 +7,6 @@ App: **Flatmates Malta**, bundle ID `com.jeffbuttigieg.flatmates`, version 1.0.0
 
 | #   | What                                                                                                       | Who                                       | Why                                                                                   |
 | --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------- |
-| 1   | **Privacy policy page** on a public web address                                                            | Jeff decides where; Claude drafts         | Required for every app. The app also tells people they agree to it when they sign up. |
-| 2   | **Terms of use page**, including "no tolerance for objectionable content or abusive users"                 | Jeff decides where; Claude drafts         | Apple requires this for apps where people chat with strangers (guideline 1.2).        |
-| 3   | Links to both pages in the app: on the sign-up screen and on Account                                       | Claude                                    | The sign-up screen mentions them but doesn't link to them yet.                        |
-| 4   | **Support web address** with a way to contact you (an email address is enough)                             | Jeff                                      | Required field. It can be the same site as the privacy policy.                        |
 | 5   | **A review account** for Apple: a seeker with a pass, already matched with someone, with a chat to look at | Jeff (steps under App Review information) | Reviewers must be able to see the paid features without paying.                       |
 | 7   | **Screenshots**, 6.9-inch iPhone (1320 × 2868), 3 to 10 of them                                            | Claude takes them in the simulator        | Required. One set is enough: Apple scales them for smaller iPhones.                   |
 | 8   | Paid Apps agreement active, with bank and tax details                                                      | Jeff (App Store Connect → Business)       | The passes can't be sold without it. See payments-setup.md.                           |
@@ -158,6 +154,7 @@ If the reviewer skips or blocks Giulia, run the script again: it puts the match 
 
 ## Already done
 
+- Privacy policy, terms of use and support pages are live on jeffbuttigieg.com (9 Dec 2026): https://jeffbuttigieg.com/flatmates-malta/ (support), …/privacy/ and …/terms/. Made from docs/legal/ in the site's theme. The app links to them on the sign-up screen and in Account.
 - Push notifications for messages, Interested and matches, with on/off switches in Account (tested on Jeff's iPhone with build 6, 9 Dec 2026; see push-setup.md).
 - Sign in with Apple is offered next to Google (required when another social login is offered).
 - Delete account in the app (required since 2022).
