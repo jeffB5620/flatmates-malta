@@ -128,6 +128,11 @@ Host pass screen offers `host_upgrade_3m` (the difference, €4.99) instead of t
 gives a normal 3-month Host pass. Roomies who have a flat don't need any of this: they add it on the
 roomie screen, free.
 
+`host_upgrade_3m` was created on 9 Dec 2026 in App Store Connect (Non-Renewing Subscription, Malta
+base price €4.99, all 175 countries, English (U.K.) name "Host pass upgrade") and in RevenueCat
+(non-renewing subscription, like the other two). It still needs its review screenshot (checklist
+item 9), and the webhook must be redeployed before a purchase of it is recorded.
+
 ## Not done yet
 
 - **Keep the webhook on "Both Production and Sandbox".** Apple's reviewers buy with sandbox
