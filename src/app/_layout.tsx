@@ -57,6 +57,7 @@ export default function RootLayout() {
         <Stack.Screen name="host-pass" options={{ title: 'Host pass' }} />
         <Stack.Screen name="chats" options={{ title: 'Messages' }} />
         <Stack.Screen name="chat/[id]" options={{ title: '' }} />
+        <Stack.Screen name="group/[id]" options={{ title: '' }} />
         <Stack.Screen
           name="matches"
           options={{ title: 'Your matches', headerBackVisible: false, gestureEnabled: false }}

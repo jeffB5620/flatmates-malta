@@ -6,6 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlurredAvatar, BlurredPhotoStrip } from '@/components/BlurredPhotos';
 import { Badge, Body, Button, ButtonRow, Card } from '@/components/ui';
 import { useAuth } from '@/features/auth/store';
+import { groupThreadId } from '@/features/chat/groups';
+import { useGroups } from '@/features/chat/remote';
 import { threadOf, unreadCount, useChat } from '@/features/chat/store';
 import { useConnectionState, useMatchedIds, useShowInterest } from '@/features/matching/connections';
 import { rankMatches } from '@/features/matching/engine';
@@ -144,7 +146,14 @@ function MessagesLink() {
   const { open } = useMatchedIds();
   const threads = useChat((s) => s.threads);
   const readAt = useChat((s) => s.readAt);
-  const unread = open.reduce((n, id) => n + unreadCount(threadOf(threads, id), readAt[id]), 0);
+  const groups = useGroups((s) => s.groups);
+  // Group invites count as one unread each, so you notice them.
+  const unread =
+    open.reduce((n, id) => n + unreadCount(threadOf(threads, id), readAt[id]), 0) +
+    groups.reduce((n, g) => {
+      const thread = groupThreadId(g.chatId);
+      return n + (g.invited ? 1 : unreadCount(threadOf(threads, thread), readAt[thread]));
+    }, 0);
   return (
     <Pressable
       accessibilityRole="button"

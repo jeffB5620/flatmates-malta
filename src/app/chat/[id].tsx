@@ -1,141 +1,29 @@
-import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BlurredAvatar } from '@/components/BlurredPhotos';
+import { Bubble, chatStyles, MEET_UP_OPTIONS } from '@/components/ChatParts';
 import { Body } from '@/components/ui';
 import { checkOutgoing } from '@/features/chat/safety';
-import { blockPerson, isRealChat, loadThread, REPORT_REASONS, reportPerson, sendMessage } from '@/features/chat/remote';
-import { type Message, type MeetUp, type PlaceCard, useChat, useThread } from '@/features/chat/store';
+import {
+  blockPerson,
+  isRealChat,
+  loadThread,
+  REPORT_REASONS,
+  reportPerson,
+  sendMessage,
+  startRoomieGroup,
+} from '@/features/chat/remote';
+import { type Message, useChat, useThread } from '@/features/chat/store';
 import { useConnectionState } from '@/features/matching/connections';
 import { usePerson } from '@/features/people/store';
 import { useDraft } from '@/features/profile/draft';
-import { timeLabel } from '@/lib/dates';
-import { colors, fonts, HEADER_MAX_SCALE, radius, space } from '@/theme';
+import { useMyRoomies } from '@/features/roomies/actions';
+import { colors, HEADER_MAX_SCALE, space } from '@/theme';
 
-const MEET_UP_OPTIONS: MeetUp[] = [
-  { when: 'Saturday, 11:00', place: 'A café on the Sliema promenade' },
-  { when: 'Wednesday, 18:30', place: 'Upper Barrakka Gardens, Valletta' },
-  { when: 'Sunday, 10:00', place: 'Spinola Bay, St Julian’s' },
-];
-
-function PlaceView({ place, mine }: { place: PlaceCard; mine: boolean }) {
-  const [reaction, setReaction] = useState<'like' | 'no' | null>(null);
-  return (
-    <View style={[styles.card, mine ? styles.cardMine : styles.cardTheirs]}>
-      {place.photoHashes.length > 0 ? (
-        <View style={styles.placePhotos}>
-          {place.photoHashes.slice(0, 2).map((hash, i) => (
-            <Image
-              key={hash}
-              placeholder={{ blurhash: hash }}
-              style={[styles.placePhoto, i === 0 && { flex: 1.5 }]}
-              accessibilityLabel="Photo of the flat"
-            />
-          ))}
-          <Text style={styles.demoTag}>Demo photos</Text>
-        </View>
-      ) : (
-        <View style={styles.noPhotos}>
-          <Text style={styles.noPhotosText}>Photos are added here once the app has its backend</Text>
-        </View>
-      )}
-      <View style={{ padding: space.md, gap: 4 }}>
-        <Text style={styles.cardKicker}>
-          {place.ownFlat ? (mine ? 'Your flat' : 'Their flat') : 'A place we found'}
-        </Text>
-        <Text style={styles.cardTitle}>
-          {place.area} · €{place.rent}/month{place.billsIncluded ? ' incl. bills' : ''}
-        </Text>
-        <Text style={styles.cardMeta}>{place.bedrooms} bedrooms</Text>
-        {place.notes ? <Text style={styles.cardBody}>{place.notes}</Text> : null}
-        {!mine ? (
-          <View style={styles.reactions}>
-            {(['like', 'no'] as const).map((r) => (
-              <Pressable
-                key={r}
-                accessibilityRole="button"
-                accessibilityState={{ selected: reaction === r }}
-                onPress={() => setReaction(reaction === r ? null : r)}
-                style={[styles.reaction, reaction === r && styles.reactionOn]}
-              >
-                <Text style={[styles.reactionText, reaction === r && { color: colors.white }]}>
-                  {r === 'like' ? 'Like it' : 'Not for me'}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        ) : null}
-      </View>
-    </View>
-  );
-}
-
-function MeetUpView({ meetUp, mine }: { meetUp: MeetUp; mine: boolean }) {
-  const [answer, setAnswer] = useState<'yes' | null>(null);
-  return (
-    <View style={[styles.card, mine ? styles.cardMine : styles.cardTheirs, { padding: space.md, gap: 4 }]}>
-      <Text style={styles.cardKicker}>Meet-up suggested</Text>
-      <Text style={styles.cardTitle}>{meetUp.when}</Text>
-      <Text style={styles.cardBody}>{meetUp.place}</Text>
-      {mine ? (
-        <Text style={styles.cardMeta}>Waiting for an answer</Text>
-      ) : answer ? (
-        <Text style={[styles.cardMeta, { color: colors.good }]}>You said yes</Text>
-      ) : (
-        <View style={styles.reactions}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setAnswer('yes')}
-            style={[styles.reaction, styles.reactionOn]}
-          >
-            <Text style={[styles.reactionText, { color: colors.white }]}>That works</Text>
-          </Pressable>
-        </View>
-      )}
-    </View>
-  );
-}
-
-function Bubble({ m, onReport }: { m: Message; onReport: (messageId: string) => void }) {
-  const mine = m.from === 'me';
-  return (
-    <Pressable
-      onLongPress={mine ? undefined : () => onReport(m.id)}
-      accessibilityHint={mine ? undefined : 'Long press to report this message'}
-      style={[styles.line, mine ? styles.lineMine : styles.lineTheirs, m.pending && { opacity: 0.6 }]}
-    >
-      {m.place ? (
-        <PlaceView place={m.place} mine={mine} />
-      ) : m.meetUp ? (
-        <MeetUpView meetUp={m.meetUp} mine={mine} />
-      ) : (
-        <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
-          <Text style={[styles.bubbleText, mine && { color: colors.white }]}>{m.text}</Text>
-        </View>
-      )}
-      {m.hidden ? (
-        <Text style={[styles.time, styles.notDelivered]}>
-          Not delivered: asking for money before a viewing in person isn’t allowed.
-        </Text>
-      ) : (
-        <Text style={[styles.time, mine && { textAlign: 'right' }]}>{m.pending ? 'Sending…' : timeLabel(m.at)}</Text>
-      )}
-    </Pressable>
-  );
-}
+const styles = chatStyles;
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -151,6 +39,8 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
 
   const [openError, setOpenError] = useState<string | null>(null);
+  const roomie = useMyRoomies().link;
+  const [starting, setStarting] = useState(false);
 
   useEffect(() => {
     markRead(id);
@@ -196,6 +86,31 @@ export default function ChatScreen() {
       },
     ]);
 
+  // Roomies: bring your roomie into a group chat with this person. They're asked to join first.
+  const canStartGroup = !!roomie && roomie.roomieId !== id && isRealChat(id);
+  const startGroup = () =>
+    Alert.alert(
+      `Start a group chat with ${roomie?.roomieName} and ${name}?`,
+      `${roomie?.roomieName} joins straight away. ${name} is asked first, and sees the messages once they say yes.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Start group',
+          onPress: async () => {
+            setStarting(true);
+            try {
+              const chatId = await startRoomieGroup(id);
+              router.push({ pathname: '/group/[id]', params: { id: chatId } });
+            } catch (e) {
+              Alert.alert('Group not started', e instanceof Error ? e.message : 'Try again.');
+            } finally {
+              setStarting(false);
+            }
+          },
+        },
+      ],
+    );
+
   const report = (messageId?: string) =>
     Alert.alert(messageId ? 'Report this message' : `Report ${name}`, 'What’s wrong? Our team looks at every report.', [
       ...REPORT_REASONS.map((reason) => ({
@@ -217,6 +132,7 @@ export default function ChatScreen() {
 
   const openSafety = () =>
     Alert.alert(name, undefined, [
+      ...(canStartGroup ? [{ text: `Start a group with ${roomie?.roomieName}`, onPress: startGroup }] : []),
       { text: `Report ${name}`, onPress: () => report() },
       { text: `Block ${name}`, style: 'destructive', onPress: confirmBlock },
       { text: 'Cancel', style: 'cancel' },
@@ -317,6 +233,13 @@ export default function ChatScreen() {
                 You matched with {p.firstName}. Keep chatting here until you’ve met, meet somewhere public first, and
                 never pay anything before seeing the room in person.
               </Text>
+              {canStartGroup ? (
+                <Pressable accessibilityRole="button" disabled={starting} onPress={startGroup} style={styles.groupLink}>
+                  <Text style={styles.groupLinkText}>
+                    Start a group chat with {roomie?.roomieName} and {p.firstName} ›
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
           }
           renderItem={({ item }) => <Bubble m={item} onReport={report} />}
@@ -353,108 +276,3 @@ export default function ChatScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.cream },
-  headerTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  headerName: { fontFamily: fonts.bodySemiBold, fontSize: 17, color: colors.navy },
-  tip: { backgroundColor: colors.mist, borderRadius: radius.md, padding: space.md, marginBottom: space.sm },
-  tipText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.navy },
-  line: { maxWidth: '82%', gap: 2 },
-  lineMine: { alignSelf: 'flex-end' },
-  lineTheirs: { alignSelf: 'flex-start' },
-  bubble: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.lg },
-  bubbleMine: { backgroundColor: colors.navy, borderBottomRightRadius: 6 },
-  bubbleTheirs: { backgroundColor: colors.white, borderBottomLeftRadius: 6, borderWidth: 1, borderColor: colors.line },
-  bubbleText: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: colors.ink },
-  notDelivered: { color: colors.terracotta, textAlign: 'right' },
-  more: { fontFamily: fonts.bodySemiBold, fontSize: 18, color: colors.navy, paddingHorizontal: 4 },
-  openError: { color: colors.terracotta, marginBottom: space.xs },
-  time: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, paddingHorizontal: 4 },
-  card: { width: 270, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1 },
-  cardMine: { backgroundColor: colors.white, borderColor: colors.navy },
-  cardTheirs: { backgroundColor: colors.white, borderColor: colors.line },
-  cardKicker: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.terracotta },
-  cardTitle: { fontFamily: fonts.display, fontSize: 19, color: colors.navy },
-  cardMeta: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
-  cardBody: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink },
-  placePhotos: { flexDirection: 'row', gap: 2, height: 140 },
-  placePhoto: { flex: 1, height: '100%' },
-  demoTag: {
-    position: 'absolute',
-    right: 8,
-    bottom: 8,
-    fontFamily: fonts.bodyMedium,
-    fontSize: 12,
-    color: colors.white,
-    backgroundColor: 'rgba(20,41,75,0.7)',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-    overflow: 'hidden',
-  },
-  noPhotos: {
-    height: 80,
-    backgroundColor: colors.cream,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: space.md,
-  },
-  noPhotosText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
-  reactions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
-  reaction: {
-    minHeight: 36,
-    paddingHorizontal: 14,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.line,
-    justifyContent: 'center',
-  },
-  reactionOn: { backgroundColor: colors.navy, borderColor: colors.navy },
-  reactionText: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.navy },
-  composer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: space.sm,
-    padding: space.sm,
-    paddingHorizontal: space.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    backgroundColor: colors.cream,
-  },
-  plus: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  plusText: { fontFamily: fonts.bodyMedium, fontSize: 24, color: colors.navy, marginTop: -2 },
-  input: {
-    flex: 1,
-    minHeight: 44,
-    maxHeight: 120,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-    paddingHorizontal: space.md,
-    paddingTop: 11,
-    paddingBottom: 11,
-    fontFamily: fonts.body,
-    fontSize: 16,
-    color: colors.ink,
-  },
-  send: {
-    height: 44,
-    paddingHorizontal: space.md,
-    borderRadius: 22,
-    backgroundColor: colors.terracotta,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sendText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.white },
-});

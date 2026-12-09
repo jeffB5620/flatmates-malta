@@ -25,6 +25,8 @@ export type MeetUp = { when: string; place: string };
 export type Message = {
   id: string;
   from: 'me' | 'them';
+  /** Who sent it, for real chats. Group chats use it to show the sender's name. */
+  senderId?: string;
   at: string; // ISO
   text?: string;
   place?: PlaceCard;
