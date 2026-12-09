@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { Profile } from '../matching/types.ts';
-import { attachRoomies, myRoomies, type RoomieRow } from './links.ts';
+import { attachRoomies, myRoomies, roomieCandidates, type RoomieRow } from './links.ts';
 
 const row = (over: Partial<RoomieRow> = {}): RoomieRow => ({
   id: 'l1',
@@ -54,5 +54,34 @@ describe('roomie links', () => {
     assert.equal(mine.link, undefined);
     assert.deepEqual(mine.incoming, [{ linkId: 'in', fromId: 'cy' }]);
     assert.deepEqual(mine.outgoing, [{ linkId: 'out', toId: 'dee' }]);
+  });
+});
+
+describe('roomieCandidates', () => {
+  const seeker = (id: string, over: Partial<Profile> = {}) =>
+    ({ id, firstName: id, role: 'seeker', ...over }) as Profile;
+  const none = { incoming: [], outgoing: [] };
+
+  it('lists matched seekers without a roomie', () => {
+    const people = [seeker('mina'), seeker('zoe'), seeker('hal', { role: 'host' } as Partial<Profile>)];
+    assert.deepEqual(
+      roomieCandidates(people, ['mina', 'hal'], none).map((p) => p.id),
+      ['mina'],
+    );
+  });
+
+  it('leaves out people who already have a roomie or a request with you', () => {
+    const linked = seeker('ana', { roomie: { linkId: 'x', roomieId: 'ben', roomieName: 'Ben', plan: 'find_flat' } });
+    const people = [linked, seeker('mina'), seeker('zoe'), seeker('tom')];
+    const mine = { incoming: [{ linkId: 'l1', fromId: 'mina' }], outgoing: [{ linkId: 'l2', toId: 'zoe' }] };
+    assert.deepEqual(
+      roomieCandidates(people, ['ana', 'mina', 'zoe', 'tom'], mine).map((p) => p.id),
+      ['tom'],
+    );
+  });
+
+  it('is empty once you have a roomie', () => {
+    const mine = { ...none, link: { linkId: 'l', roomieId: 'ben', roomieName: 'Ben', plan: 'find_flat' as const } };
+    assert.deepEqual(roomieCandidates([seeker('mina')], ['mina'], mine), []);
   });
 });

@@ -71,3 +71,13 @@ export function myRoomies(rows: RoomieRow[], me: string, nameOf: (id: string) =>
       .map((r) => ({ linkId: r.id, toId: r.partner_id })),
   };
 }
+
+/**
+ * People you could ask to be your roomie: seekers you matched with who have no roomie yet
+ * and no request waiting between you. Empty once you have a roomie.
+ */
+export function roomieCandidates(people: Profile[], matchedIds: string[], mine: MyRoomies): Profile[] {
+  if (mine.link) return [];
+  const pending = new Set([...mine.incoming.map((r) => r.fromId), ...mine.outgoing.map((r) => r.toId)]);
+  return people.filter((p) => matchedIds.includes(p.id) && p.role === 'seeker' && !p.roomie && !pending.has(p.id));
+}

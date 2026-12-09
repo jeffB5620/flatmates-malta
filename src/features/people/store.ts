@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { create } from 'zustand';
 
 import { DEMO_INTERESTED_IN_YOU, demoProfiles } from '@/data/demoProfiles';
@@ -23,6 +24,8 @@ type PeopleState = {
   /** People you blocked on this phone, kept out even before the server list reloads. */
   hiddenIds: string[];
   refresh: () => Promise<void>;
+  /** Reloads only the roomie links: quick, so screens can call it each time they open. */
+  refreshRoomies: () => Promise<void>;
   hide: (id: string) => void;
 };
 
@@ -85,6 +88,15 @@ export const usePeople = create<PeopleState>()((set, get) => ({
       loading: false,
     });
   },
+  refreshRoomies: async () => {
+    const me = realUserId();
+    if (!supabase || !me) return;
+    const { data, error } = await supabase.from('roomies').select('*');
+    if (error || realUserId() !== me) return; // failed, or you switched accounts meanwhile
+    const roomieRows = data as RoomieRow[];
+    const untagged = get().people.map((p) => (p.roomie ? { ...p, roomie: undefined } : p));
+    set({ roomieRows, people: attachRoomies(untagged, roomieRows) });
+  },
 }));
 
 /** Someone the app has loaded, by id. */
@@ -105,4 +117,11 @@ export function usePeopleLoader() {
     void usePeople.getState().refresh();
     void refreshMyPasses();
   }, [accountId]);
+  // Coming back to the app picks up roomie requests sent while it was in the background.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void usePeople.getState().refreshRoomies();
+    });
+    return () => sub.remove();
+  }, []);
 }

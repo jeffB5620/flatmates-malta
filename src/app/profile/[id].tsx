@@ -11,6 +11,7 @@ import { scorePair } from '@/features/matching/engine';
 import { QUESTIONS } from '@/features/matching/questions';
 import type { Answer, Profile, Stay } from '@/features/matching/types';
 import { findPerson, usePerson } from '@/features/people/store';
+import { useRefreshRoomiesOnFocus } from '@/features/roomies/actions';
 import { draftToProfile, useDraft } from '@/features/profile/draft';
 import { formatDate } from '@/lib/dates';
 import { colors, DISPLAY_MAX_SCALE, fonts, radius, space } from '@/theme';
@@ -87,6 +88,7 @@ export default function ProfileScreen() {
   const viewer = useMemo(() => draftToProfile(draft), [draft]);
   const p: Profile | undefined = usePerson(id);
   const state = useConnectionState(id);
+  useRefreshRoomiesOnFocus();
   const showInterest = useShowInterest((pid) => {
     const name = findPerson(pid)?.firstName;
     const hasPass = useDraft.getState().hasPass;

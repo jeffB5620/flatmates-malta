@@ -4,9 +4,18 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { MoveInDate } from '@/components/MoveInDate';
 import { Body, Button, ButtonRow, Card, Chip, ChipGroup, Field, Heading, Screen, Section } from '@/components/ui';
+import { useMatchedIds } from '@/features/matching/connections';
 import { AREAS, type Area, type RoomieLink, type RoomiePlan } from '@/features/matching/types';
 import { usePeople } from '@/features/people/store';
-import { removeRoomie, respondToRoomie, setRoomiePlan, useMyRoomies } from '@/features/roomies/actions';
+import {
+  removeRoomie,
+  requestRoomie,
+  respondToRoomie,
+  setRoomiePlan,
+  useMyRoomies,
+  useRefreshRoomiesOnFocus,
+} from '@/features/roomies/actions';
+import { roomieCandidates } from '@/features/roomies/links';
 import { colors, fonts, space } from '@/theme';
 
 const PLANS = [
@@ -26,6 +35,13 @@ function Requests() {
   const mine = useMyRoomies();
   const people = usePeople((s) => s.people);
   const name = (id: string) => people.find((p) => p.id === id)?.firstName ?? 'Someone';
+  const matched = useMatchedIds();
+  const candidates = roomieCandidates(people, [...matched.open, ...matched.locked], mine);
+  const ask = (id: string, firstName: string) =>
+    Alert.alert(`Ask ${firstName} to be your roomie?`, 'They can accept or decline. Either of you can unlink later.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Send request', onPress: () => void requestRoomie(id) },
+    ]);
 
   return (
     <>
@@ -34,7 +50,6 @@ function Requests() {
         Two of you looking together? Link up as roomies: you show on each other’s profiles and find a third person
         together, either to look for a flat with or to fill a room in the flat you already have. It’s free.
       </Body>
-      <Body muted>To ask someone, open the profile of a person you matched with and tap Add as your roomie.</Body>
 
       {mine.incoming.length ? (
         <Section title="Requests for you">
@@ -66,11 +81,30 @@ function Requests() {
           ))}
         </Section>
       ) : null}
+
+      <Section title="People you matched with">
+        {candidates.length ? (
+          candidates.map((p) => (
+            <Card key={p.id} style={{ gap: space.sm }}>
+              <Text style={styles.title}>{p.firstName}</Text>
+              <ButtonRow>
+                <Button title="See profile" variant="quiet" onPress={() => openProfile(p.id)} grow={1} />
+                <Button title="Ask to be roomies" variant="secondary" onPress={() => ask(p.id, p.firstName)} grow={2} />
+              </ButtonRow>
+            </Card>
+          ))
+        ) : (
+          <Body muted>
+            Once you match with someone else looking for a room, they show here and you can ask them to be your roomie.
+          </Body>
+        )}
+      </Section>
     </>
   );
 }
 
 export default function RoomieScreen() {
+  useRefreshRoomiesOnFocus();
   const link = useMyRoomies().link;
   if (!link) {
     return (

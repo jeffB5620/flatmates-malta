@@ -1,3 +1,5 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { Alert } from 'react-native';
 
 import { useAuth } from '@/features/auth/store';
@@ -16,6 +18,18 @@ export function useMyRoomies(): MyRoomies {
   const rows = usePeople((s) => s.roomieRows);
   const people = usePeople((s) => s.people);
   return myRoomies(rows, me, (id) => people.find((p) => p.id === id)?.firstName);
+}
+
+/**
+ * Reloads roomie links each time the screen opens, so a request someone just sent shows up
+ * without signing out and in again.
+ */
+export function useRefreshRoomiesOnFocus() {
+  useFocusEffect(
+    useCallback(() => {
+      void usePeople.getState().refreshRoomies();
+    }, []),
+  );
 }
 
 async function call(fn: string, args: Record<string, unknown>, failTitle: string): Promise<boolean> {

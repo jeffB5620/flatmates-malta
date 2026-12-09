@@ -8,7 +8,7 @@ import { useAuth } from '@/features/auth/store';
 import { QUESTIONS } from '@/features/matching/questions';
 import { useDraft } from '@/features/profile/draft';
 import { editHref } from '@/features/profile/edit';
-import { useMyRoomies } from '@/features/roomies/actions';
+import { useMyRoomies, useRefreshRoomiesOnFocus } from '@/features/roomies/actions';
 import { ageFrom, formatDate } from '@/lib/dates';
 import { openLegal } from '@/lib/legal';
 import { colors, fonts, space } from '@/theme';
@@ -95,6 +95,7 @@ function ProfileRows() {
 }
 
 function RoomieRow() {
+  useRefreshRoomiesOnFocus();
   const mine = useMyRoomies();
   const summary = mine.link
     ? `${mine.link.roomieName} · ${mine.link.plan === 'have_flat' ? 'you have a flat' : 'finding a flat together'}`
