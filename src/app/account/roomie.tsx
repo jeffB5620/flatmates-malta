@@ -129,8 +129,20 @@ function RoomieForm({ link }: { link: RoomieLink }) {
   const [bedrooms, setBedrooms] = useState(String(link.flat?.bedrooms ?? 3));
   const [saving, setSaving] = useState(false);
 
-  const flatReady = plan === 'find_flat' || (area !== '' && rent > 0 && from !== '');
+  const missing =
+    plan === 'have_flat'
+      ? [
+          area === '' && 'the area',
+          rent <= 0 && 'the rent for the free room',
+          from === '' && 'the month the room is free (under “Room free from”)',
+        ].filter((m): m is string => !!m)
+      : [];
   const save = async () => {
+    // Say what's missing instead of a grey button nobody can explain.
+    if (missing.length) {
+      Alert.alert('A little more to add', `Please add ${missing.join(', ')}.`);
+      return;
+    }
     setSaving(true);
     const ok = await setRoomiePlan(
       plan,
@@ -152,11 +164,7 @@ function RoomieForm({ link }: { link: RoomieLink }) {
     ]);
 
   return (
-    <Screen
-      footer={
-        <Button title={saving ? 'Saving…' : 'Save'} disabled={!flatReady || saving} onPress={() => void save()} />
-      }
-    >
+    <Screen footer={<Button title={saving ? 'Saving…' : 'Save'} disabled={saving} onPress={() => void save()} />}>
       <Heading>You and {link.roomieName}</Heading>
       <Body muted>
         You’re roomies: you show on each other’s profiles, and your matches are people who fit you both. Either of you
