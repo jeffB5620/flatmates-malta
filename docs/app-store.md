@@ -5,12 +5,12 @@ App: **Flatmates Malta**, bundle ID `com.jeffbuttigieg.flatmates`, version 1.0.0
 
 ## Still to do before submitting
 
-| #   | What                                                                                                       | Who                                       | Why                                                                                   |
-| --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------- |
-| 5   | **A review account** for Apple: a seeker with a pass, already matched with someone, with a chat to look at | Jeff (steps under App Review information) | Reviewers must be able to see the paid features without paying.                       |
-| 7   | **Screenshots**, 6.9-inch iPhone (1320 × 2868), 3 to 10 of them                                            | Claude takes them in the simulator        | Required. One set is enough: Apple scales them for smaller iPhones.                   |
-| 8   | Paid Apps agreement active, with bank and tax details                                                      | Jeff (App Store Connect → Business)       | The passes can't be sold without it. See payments-setup.md.                           |
-| 9   | Both passes attached to the version under **In-App Purchases**, each with a review screenshot              | Jeff, with screenshots from Claude        | First-time in-app purchases are reviewed together with the app.                       |
+| #   | What                                                                                                       | Who                                       | Why                                                                 |
+| --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------- |
+| 5   | **A review account** for Apple: a seeker with a pass, already matched with someone, with a chat to look at | Jeff (steps under App Review information) | Reviewers must be able to see the paid features without paying.     |
+| 7   | **Screenshots**, 6.9-inch iPhone (1320 × 2868), 3 to 10 of them                                            | Claude takes them in the simulator        | Required. One set is enough: Apple scales them for smaller iPhones. |
+| 8   | Paid Apps agreement active, with bank and tax details                                                      | Jeff (App Store Connect → Business)       | The passes can't be sold without it. See payments-setup.md.         |
+| 9   | Both passes attached to the version under **In-App Purchases**, each with a review screenshot              | Jeff, with screenshots from Claude        | First-time in-app purchases are reviewed together with the app.     |
 
 ## The listing
 
