@@ -5,18 +5,22 @@ App: **Flatmates Malta**, bundle ID `com.jeffbuttigieg.flatmates`, version 1.0.0
 
 ## Still to do before submitting
 
-| #   | What                                                                                                       | Who                                       | Why                                                                 |
-| --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------- |
-| 5   | **A review account** for Apple: a seeker with a pass, already matched with someone, with a chat to look at | Jeff (steps under App Review information) | Reviewers must be able to see the paid features without paying.     |
-| 7   | **Screenshots**: 6 taken, in `docs/app-store-screenshots/`; upload them (steps under Screenshots)          | Jeff (App Store Connect)                  | Required. One set is enough: Apple scales them for smaller iPhones. |
-| 8   | Paid Apps agreement active, with bank and tax details                                                      | Jeff (App Store Connect → Business)       | The passes can't be sold without it. See payments-setup.md.         |
-| 9   | Both passes attached to the version under **In-App Purchases**, each with a review screenshot              | Jeff, with screenshots from Claude        | First-time in-app purchases are reviewed together with the app.     |
+| #   | What                                                                                                       | Who                                       | Why                                                             |
+| --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
+| 5   | **A review account** for Apple: a seeker with a pass, already matched with someone, with a chat to look at | Jeff (steps under App Review information) | Reviewers must be able to see the paid features without paying. |
+| 8   | Paid Apps agreement active, with bank and tax details                                                      | Jeff (App Store Connect → Business)       | The passes can't be sold without it. See payments-setup.md.     |
+| 9   | Both passes attached to the version under **In-App Purchases**, each with a review screenshot              | Jeff, with screenshots from Claude        | First-time in-app purchases are reviewed together with the app. |
 
 ## Screenshots
 
-Six screenshots for the 6.9-inch iPhone, each exactly 1320 × 2868, taken in the iOS Simulator
-(iPhone 18 Pro Max) with the app's demo people. No real person appears in them. Upload them in
-this order; the first two are the ones people see in search results.
+Uploaded to App Store Connect on 9 December 2026: six screenshots under **iPhone with Dynamic
+Island (medium display)**. That is now the only required iPhone size, and Apple uses it for every
+other iPhone size. The app is iPhone-only, so no iPad screenshots are needed.
+
+They were taken in the iOS Simulator (iPhone 18 Pro Max, 1320 × 2868) with the app's demo people,
+so no real person appears in them. The uploaded copies, scaled to 1206 × 2622, are in
+`docs/app-store-screenshots/6.3-inch/`. The 1320 × 2868 originals stay in
+`docs/app-store-screenshots/` in case Apple asks for the large size again.
 
 | Order | File                     | Shows                                                                  |
 | ----- | ------------------------ | ---------------------------------------------------------------------- |
@@ -30,19 +34,10 @@ this order; the first two are the ones people see in search results.
 The demo photos are soft colour blurs, not real photos. Chat times (18:38 to 20:15) don't match
 the 09:41 status bar; Apple doesn't mind.
 
-**Uploading them** (one step at a time):
-
-1. Open the folder: in Finder, go to `Developer/GitHub/flatmates-mobile/docs/app-store-screenshots`.
-2. Go to appstoreconnect.apple.com and sign in.
-3. Click **Apps**, then **Flatmates Malta**.
-4. In the left column under **iOS App**, click the version (**1.0 Prepare for Submission**).
-5. Scroll to **Previews and Screenshots**. Make sure the **iPhone** tab is selected and the size
-   shown is **6.9" Display**.
-6. In Finder, select all six files (click `01-matches.png`, then Shift-click `06-safety.png`) and
-   drag them onto the screenshot box.
-7. Wait until all six have finished uploading. If they aren't in the order above, drag them
-   into order.
-8. Click **Save** at the top right.
+**To replace them later:** App Store Connect → Apps → Flatmates Malta → **1.0 Prepare for
+Submission** → **App Previews and Screenshots** → **View All Sizes in Media Manager** →
+**Remove All** under the medium display → **Upload** and pick the new files in order. Media
+Manager saves by itself.
 
 ## The listing
 
@@ -186,6 +181,7 @@ If the reviewer skips or blocks Giulia, run the script again: it puts the match 
 
 ## Already done
 
+- Six iPhone screenshots uploaded to App Store Connect (9 Dec 2026; see Screenshots).
 - Privacy policy, terms of use and support pages are live on jeffbuttigieg.com (9 Dec 2026): https://jeffbuttigieg.com/flatmates-malta/ (support), …/privacy/ and …/terms/. Made from docs/legal/ in the site's theme. The app links to them on the sign-up screen and in Account.
 - Push notifications for messages, Interested and matches, with on/off switches in Account (tested on Jeff's iPhone with build 6, 9 Dec 2026; see push-setup.md).
 - Sign in with Apple is offered next to Google (required when another social login is offered).
