@@ -5,11 +5,11 @@ App: **Flatmates Malta**, bundle ID `com.jeffbuttigieg.flatmates`, version 1.0.0
 
 ## Still to do before submitting
 
-| #   | What                                                                                                       | Who                                       | Why                                                             |
-| --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
-| 5   | **A review account** for Apple: a seeker with a pass, already matched with someone, with a chat to look at | Jeff (steps under App Review information) | Reviewers must be able to see the paid features without paying. |
-| 8   | Paid Apps agreement active, with bank and tax details                                                      | Jeff (App Store Connect → Business)       | The passes can't be sold without it. See payments-setup.md.     |
-| 9   | Both passes attached to the version under **In-App Purchases**, each with a review screenshot              | Jeff, with screenshots from Claude        | First-time in-app purchases are reviewed together with the app. |
+| #   | What                                                                                                                                      | Who                                       | Why                                                             |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
+| 5   | **A review account** for Apple: a seeker with a pass, already matched with someone, with a chat to look at                                | Jeff (steps under App Review information) | Reviewers must be able to see the paid features without paying. |
+| 8   | Paid Apps agreement active, with bank and tax details                                                                                     | Jeff (App Store Connect → Business)       | The passes can't be sold without it. See payments-setup.md.     |
+| 9   | All three passes (`seeker_pass_3m`, `host_pass_3m`, `host_upgrade_3m`) attached under **In-App Purchases**, each with a review screenshot | Jeff, with screenshots from Claude        | First-time in-app purchases are reviewed together with the app. |
 
 ## Screenshots
 

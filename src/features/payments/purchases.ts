@@ -11,10 +11,15 @@ import { supabase } from '@/lib/supabase';
 // and the server records the pass. The app never records a pass itself: after paying it waits
 // for the pass to appear in the database.
 
-export type PassKind = 'seeker' | 'host';
+/** 'upgrade': a Host pass for someone who already has a seeker pass, at the difference in price. */
+export type PassKind = 'seeker' | 'host' | 'upgrade';
 
 /** Store product ids. The same ids are set up in App Store Connect, Google Play and the webhook. */
-export const PRODUCT_IDS: Record<PassKind, string> = { seeker: 'seeker_pass_3m', host: 'host_pass_3m' };
+export const PRODUCT_IDS: Record<PassKind, string> = {
+  seeker: 'seeker_pass_3m',
+  host: 'host_pass_3m',
+  upgrade: 'host_upgrade_3m',
+};
 
 const API_KEY = Platform.select({
   ios: process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY,
@@ -79,7 +84,7 @@ export async function buyPass(kind: PassKind, product: PurchasesStoreProduct): P
 
 /** Asks the database for the pass a few times, as the store's confirmation can take a moment to arrive. */
 export async function waitForPass(kind: PassKind, tries = 10): Promise<'active' | 'pending'> {
-  const wanted = kind === 'host' ? 'host_pass' : null;
+  const wanted = kind === 'seeker' ? null : 'host_pass';
   for (let i = 0; i < tries; i++) {
     const kinds = await refreshMyPasses();
     if (wanted ? kinds.includes(wanted) : kinds.length > 0) return 'active';

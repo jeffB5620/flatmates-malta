@@ -24,6 +24,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const PRODUCTS: Record<string, PassKind> = {
   seeker_pass_3m: 'seeker_pass',
   host_pass_3m: 'host_pass',
+  // A seeker who found a flat pays the difference to become a host: it gives a Host pass.
+  host_upgrade_3m: 'host_pass',
 };
 
 /** RevenueCat may add a suffix such as ":p1m" (Google base plans); the part before it is the product. */

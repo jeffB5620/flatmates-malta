@@ -2,10 +2,11 @@
 
 The app sells two 3-month passes through the App Store (and later Google Play), using RevenueCat:
 
-| Pass | Product ID | Price | Apple type |
-| --- | --- | --- | --- |
-| Seeker pass | `seeker_pass_3m` | €4.99 | Non-Renewing Subscription |
-| Host pass | `host_pass_3m` | €9.99 | Non-Renewing Subscription |
+| Pass                                                 | Product ID        | Price                  | Apple type                |
+| ---------------------------------------------------- | ----------------- | ---------------------- | ------------------------- |
+| Seeker pass                                          | `seeker_pass_3m`  | €4.99                  | Non-Renewing Subscription |
+| Host pass                                            | `host_pass_3m`    | €9.99                  | Non-Renewing Subscription |
+| Host pass, for someone who already has a Seeker pass | `host_upgrade_3m` | €4.99 (the difference) | Non-Renewing Subscription |
 
 How a purchase flows: the store → RevenueCat → our webhook (`supabase/functions/revenuecat-webhook`)
 → `record_store_pass` writes the pass into `passes` → the app sees it and unlocks. The app never
@@ -81,6 +82,7 @@ First end-to-end test passed on 7 Dec 2026: Host pass bought on an iPhone with a
 row created by the webhook for 3 months.
 
 Setup notes from that day:
+
 - The In-App Purchase key is team-wide: Flatmates reuses the "RevenueCat" key (Key ID `RCJJDVTF6N`)
   made for IQ Card; RevenueCat's "Select existing key" picks it.
 - RevenueCat project "Flatmates Malta". Products were added by hand (Import needs an App Store
@@ -89,11 +91,48 @@ Setup notes from that day:
   log. The app reads products directly and doesn't need one.
 - Sandbox tester passwords can't be reset in App Store Connect; make a new tester instead.
 
+## Free and company passes
+
+Two ways in without paying in the store (`supabase/migrations/20261216000000_free_and_company_passes.sql`):
+
+- **Founding members:** the first 30 people looking for a room and the first 30 hosts get their
+  first 3-month pass free. The pass screen shows "Claim my free founding pass" and how many places
+  are left. One each; the button disappears when the 30 are gone.
+- **Company codes:** a company pays you directly (invoice, bank transfer), you make a code with a
+  number of places, and each employee types it on the pass screen ("Got a code from your company?").
+  They get a 3-month pass: a Host pass if they're a host, a Seeker pass otherwise.
+
+**Making a company code** (Supabase → SQL Editor → New query, change the four values, Run):
+
+```sql
+insert into company_codes (code, company, places, expires_at)
+values ('ACME2027', 'Acme Ltd', 20, '2027-12-31');
+```
+
+Codes are capital letters, numbers and dashes, 4 to 30 long. Leave `expires_at` as `null` for no end date.
+
+**Seeing how many places each company has used:** `select * from company_code_usage;`
+
+**Adding places:** `update company_codes set places = 40 where code = 'ACME2027';`
+**Stopping a code:** `update company_codes set active = false where code = 'ACME2027';`
+
+Apple allows this because the company buys directly for its own staff (App Store guideline 3.1.3(c),
+"Enterprise Services"). Don't sell codes to individuals: people paying for themselves must use the
+in-app purchase.
+
+## Seeker who finds a flat
+
+A seeker on their own who finds a flat with a free room taps **I've found a flat with a room to
+fill** in Account, fills in the room and becomes a host. If they have a Seeker pass running, the
+Host pass screen offers `host_upgrade_3m` (the difference, €4.99) instead of the full €9.99; it
+gives a normal 3-month Host pass. Roomies who have a flat don't need any of this: they add it on the
+roomie screen, free.
+
 ## Not done yet
 
 - **Keep the webhook on "Both Production and Sandbox".** Apple's reviewers buy with sandbox
   accounts; production-only would leave them without the pass and get the app rejected. Only
   sandbox testers we create can make sandbox purchases.
-- **Google Play:** create the same two products (one-time products) in Play Console, add a Play Store
+- **Google Play:** create the same three products (one-time products) in Play Console, add a Play Store
   app in RevenueCat and set `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. Do this before the Android release.
 - **Boost** (in the spec) has no product yet.

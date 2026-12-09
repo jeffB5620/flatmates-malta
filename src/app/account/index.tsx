@@ -95,6 +95,22 @@ function ProfileRows() {
   );
 }
 
+/** A seeker on their own who found a flat with a free room becomes a host (roomies use the roomie screen). */
+function FoundAFlat() {
+  const mine = useMyRoomies();
+  if (mine.link) return null;
+  const go = () =>
+    Alert.alert(
+      'Found a flat with a room to fill?',
+      'You’ll add your room and become a host. If you have a pass for looking, you pay only the difference for the Host pass.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Add my room', onPress: () => router.push('/onboarding/host?switch=1') },
+      ],
+    );
+  return <Button title="I’ve found a flat with a room to fill" variant="quiet" onPress={go} />;
+}
+
 function RoomieRow() {
   useRefreshRoomiesOnFocus();
   const mine = useMyRoomies();
@@ -177,6 +193,7 @@ export default function AccountScreen() {
         <>
           <Label>Roomies</Label>
           <RoomieRow />
+          <FoundAFlat />
         </>
       ) : null}
       {account && !account.demo ? (

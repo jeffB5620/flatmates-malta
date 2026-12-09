@@ -33,6 +33,11 @@ test('a host pass, and a product id with a suffix', () => {
   assert.equal(kindOf('something_else'), null);
 });
 
+test('the host upgrade (seeker who found a flat) gives a Host pass', () => {
+  const a = actionFor(purchase({ product_id: 'host_upgrade_3m' }));
+  assert.equal(a.do === 'record' && a.kind, 'host_pass');
+});
+
 test('the person is found in aliases when the last id is anonymous', () => {
   assert.equal(profileIdOf({ app_user_id: '$RCAnonymousID:abc', aliases: ['$RCAnonymousID:abc', ME] }), ME);
   assert.equal(actionFor(purchase({ app_user_id: '$RCAnonymousID:abc' })).do, 'ignore');

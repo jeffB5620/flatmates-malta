@@ -1,11 +1,13 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, View } from 'react-native';
 
 import { Body, Button, Chip, ChipGroup, Field, Heading, Progress, Screen, Section } from '@/components/ui';
 import { AREAS } from '@/features/matching/types';
 import { useDraft } from '@/features/profile/draft';
 import { useEditMode } from '@/features/profile/edit';
+import { saveMyProfile } from '@/features/profile/sync';
+import { usePeople } from '@/features/people/store';
 import { MoveInDate } from '@/components/MoveInDate';
 import { space } from '@/theme';
 
@@ -30,6 +32,33 @@ export default function HostScreen() {
   const h = useDraft((s) => s.host);
   const setHost = useDraft((s) => s.setHost);
   const { editing, saving, save } = useEditMode();
+  // A seeker who found a flat (from Account): saves them as a host, then the Host pass.
+  const switching = useLocalSearchParams<{ switch?: string }>().switch === '1';
+  const [switchSaving, setSwitchSaving] = useState(false);
+  const switched = useRef(false);
+  useEffect(() => {
+    if (!switching) return;
+    useDraft.getState().set({ role: 'host' });
+    return () => {
+      // Left without saving: still looking for a room.
+      if (!switched.current) useDraft.getState().set({ role: 'seeker' });
+    };
+  }, [switching]);
+
+  const finishSwitch = async () => {
+    setSwitchSaving(true);
+    setHost({ declaredAt: new Date().toISOString() });
+    try {
+      await saveMyProfile();
+    } catch (e) {
+      Alert.alert('Not saved', e instanceof Error ? e.message : 'Try again.');
+      setSwitchSaving(false);
+      return;
+    }
+    switched.current = true;
+    void usePeople.getState().refresh();
+    router.replace('/host-pass');
+  };
   // Already confirmed at sign-up when editing later.
   const [livesThere, setLivesThere] = useState(editing && !!h.declaredAt);
   const [landlordOk, setLandlordOk] = useState(editing && !!h.declaredAt);
@@ -40,7 +69,13 @@ export default function HostScreen() {
   return (
     <Screen
       footer={
-        editing ? (
+        switching ? (
+          <Button
+            title={switchSaving ? 'Saving…' : 'Continue to the Host pass'}
+            disabled={!canContinue || switchSaving}
+            onPress={() => void finishSwitch()}
+          />
+        ) : editing ? (
           <Button
             title={saving ? 'Saving…' : 'Save changes'}
             disabled={!canContinue || saving}
@@ -61,8 +96,14 @@ export default function HostScreen() {
         )
       }
     >
-      {editing ? null : <Progress step={3} total={5} />}
+      {editing || switching ? null : <Progress step={3} total={5} />}
       <Heading>Your room</Heading>
+      {switching ? (
+        <Body muted>
+          Found a flat with a room to fill? Add it here. Your profile and answers stay as they are, and people looking
+          for a room start seeing you once the Host pass is active.
+        </Body>
+      ) : null}
       <Body muted>
         These facts appear on your profile. Photos of the flat are never on your profile: you share them in a chat once
         you match.

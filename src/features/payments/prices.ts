@@ -5,4 +5,6 @@
 export const PRICES = {
   seeker: { label: '€4.99', founding: true },
   host: { label: '€9.99', founding: true },
+  /** Host pass for someone with a seeker pass: the difference. */
+  upgrade: { label: '€4.99', founding: true },
 } as const;

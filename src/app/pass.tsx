@@ -3,9 +3,17 @@ import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { PurchasesStoreProduct } from 'react-native-purchases';
 
-import { Body, Button, Card, Heading, Screen } from '@/components/ui';
+import { Body, Button, Card, Field, Heading, Screen } from '@/components/ui';
+import { claimFoundingPass, foundingPlacesLeft, redeemCompanyCode } from '@/features/payments/free';
 import { PRICES } from '@/features/payments/prices';
-import { buyPass, loadPassProduct, paymentsLive, waitForPass } from '@/features/payments/purchases';
+import {
+  buyPass,
+  loadPassProduct,
+  paymentsLive,
+  waitForPass,
+  type PassKind as ProductKind,
+} from '@/features/payments/purchases';
+import { refreshMyPasses } from '@/features/profile/sync';
 import { useDraft } from '@/features/profile/draft';
 import { colors, DISPLAY_MAX_SCALE, fonts, space } from '@/theme';
 
@@ -54,10 +62,15 @@ export function PassView({ kind }: { kind: Kind }) {
   const [loading, setLoading] = useState(live);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState(false);
+  // A seeker who found a flat and already has a seeker pass pays only the difference for the Host pass.
+  const [productKind, setProductKind] = useState<ProductKind>(kind);
+  const [freeLeft, setFreeLeft] = useState(0);
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [code, setCode] = useState('');
 
   const loadProduct = () => {
     setLoading(true);
-    void loadPassProduct(kind).then((p) => {
+    void loadPassProduct(productKind).then((p) => {
       setProduct(p);
       setLoading(false);
     });
@@ -65,15 +78,59 @@ export function PassView({ kind }: { kind: Kind }) {
   useEffect(() => {
     if (!live || hasPass) return;
     let current = true;
-    void loadPassProduct(kind).then((p) => {
+    void (async () => {
+      let which: ProductKind = kind;
+      if (kind === 'host') {
+        const kinds = await refreshMyPasses();
+        if (kinds.includes('seeker_pass') && !kinds.includes('host_pass')) which = 'upgrade';
+      }
+      const p = await loadPassProduct(which);
       if (!current) return;
+      setProductKind(which);
       setProduct(p);
       setLoading(false);
-    });
+    })();
     return () => {
       current = false;
     };
   }, [live, hasPass, kind]);
+
+  useEffect(() => {
+    if (!live || hasPass) return;
+    let current = true;
+    void foundingPlacesLeft().then((left) => current && left && setFreeLeft(left[kind]));
+    return () => {
+      current = false;
+    };
+  }, [live, hasPass, kind]);
+
+  const claimFree = async () => {
+    setBusy(true);
+    try {
+      await claimFoundingPass();
+      Alert.alert('Welcome, founding member', 'Your pass is free for three months.');
+      afterPaid();
+    } catch (e) {
+      Alert.alert('Not available', e instanceof Error ? e.message : 'Try again.');
+      void foundingPlacesLeft().then((left) => left && setFreeLeft(left[kind]));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const applyCode = async () => {
+    if (!code.trim()) return;
+    setBusy(true);
+    try {
+      const company = await redeemCompanyCode(code);
+      Alert.alert('You’re in', `Your pass comes from ${company}. It lasts three months.`);
+      afterPaid();
+    } catch (e) {
+      Alert.alert('Code not used', e instanceof Error ? e.message : 'Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const afterPaid = () => {
     if (kind === 'host') {
@@ -94,7 +151,7 @@ export function PassView({ kind }: { kind: Kind }) {
     if (!product || busy) return;
     setBusy(true);
     try {
-      const result = await buyPass(kind, product);
+      const result = await buyPass(productKind, product);
       if (result === 'active') afterPaid();
       else if (result === 'pending') setPending(true);
     } catch (e) {
@@ -106,18 +163,20 @@ export function PassView({ kind }: { kind: Kind }) {
 
   const checkAgain = async () => {
     setBusy(true);
-    const result = await waitForPass(kind, 3);
+    const result = await waitForPass(productKind, 3);
     setBusy(false);
     if (result === 'active') afterPaid();
     else Alert.alert('Not there yet', 'Your payment is safe. Your pass appears as soon as the store confirms it.');
   };
 
-  const price = product?.priceString ?? PRICES[kind].label;
+  const price = product?.priceString ?? PRICES[productKind].label;
   const payTitle = busy
     ? 'Waiting for the store…'
-    : kind === 'host'
-      ? `Pay ${price} and publish my room`
-      : `Unlock for ${price}`;
+    : productKind === 'upgrade'
+      ? `Pay the difference, ${price}`
+      : kind === 'host'
+        ? `Pay ${price} and publish my room`
+        : `Unlock for ${price}`;
 
   const liveFooter = pending ? (
     <View style={{ gap: space.sm }}>
@@ -133,14 +192,58 @@ export function PassView({ kind }: { kind: Kind }) {
     </View>
   ) : (
     <View style={{ gap: space.sm }}>
-      <Button title={loading ? 'Loading…' : payTitle} disabled={loading || busy} onPress={() => void pay()} />
+      {freeLeft > 0 ? (
+        <>
+          <Button
+            title={busy ? 'Working…' : 'Claim my free founding pass'}
+            disabled={busy}
+            onPress={() => void claimFree()}
+          />
+          <Text style={styles.small}>
+            Free for the first 30 {kind === 'host' ? 'hosts' : 'people looking for a room'}: {freeLeft} place
+            {freeLeft === 1 ? '' : 's'} left.
+          </Text>
+        </>
+      ) : null}
+      <Button
+        title={loading ? 'Loading…' : payTitle}
+        variant={freeLeft > 0 ? 'secondary' : undefined}
+        disabled={loading || busy}
+        onPress={() => void pay()}
+      />
       <Text style={styles.small}>
-        {PRICES[kind].founding ? 'Founding member price. ' : ''}One payment for three months, no subscription. Paid
-        through {STORE}.
+        {productKind === 'upgrade'
+          ? 'You already have a pass for looking, so you pay only the difference. '
+          : PRICES[kind].founding
+            ? 'Founding member price. '
+            : ''}
+        One payment for three months, no subscription. Paid through {STORE}.
       </Text>
       <Pressable onPress={() => void checkAgain()} disabled={busy} hitSlop={8}>
         <Text style={styles.link}>Already paid? Check again</Text>
       </Pressable>
+      {codeOpen ? (
+        <View style={{ gap: space.sm }}>
+          <Field
+            label="Company code"
+            value={code}
+            onChangeText={(t) => setCode(t.toUpperCase())}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            placeholder="For example ACME2027"
+          />
+          <Button
+            title={busy ? 'Checking…' : 'Use code'}
+            variant="secondary"
+            disabled={busy || !code.trim()}
+            onPress={() => void applyCode()}
+          />
+        </View>
+      ) : (
+        <Pressable onPress={() => setCodeOpen(true)} hitSlop={8}>
+          <Text style={styles.link}>Got a code from your company?</Text>
+        </Pressable>
+      )}
     </View>
   );
 
