@@ -68,6 +68,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "cfb53e83-bd4a-4293-bd4f-f114cf33e89a"
+      }
+    },
+    "owner": "jeffbuttigieg"
   }
 }
