@@ -25,7 +25,13 @@ export function Screen({
   scroll?: boolean;
 }) {
   const body = scroll ? (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      // Keeps the text box you're typing in above the keyboard, and lets a swipe down put the keyboard away.
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="interactive"
+    >
       {children}
     </ScrollView>
   ) : (

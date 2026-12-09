@@ -115,43 +115,6 @@ export default function MusicScreen() {
         artists you share with someone count towards your match.
       </Body>
 
-      <Section title="My anthem">
-        {anthem ? (
-          <View style={{ gap: space.xs }}>
-            <AnthemCard track={anthem} details={details.get(anthem.id)} />
-            <Text accessibilityRole="button" style={styles.remove} onPress={() => setAnthem(null)}>
-              Remove
-            </Text>
-          </View>
-        ) : (
-          <Body muted>None yet. Search for a song below.</Body>
-        )}
-      </Section>
-
-      <Section title={`Top artists (${artists.length} of ${MAX_TOP_ARTISTS})`}>
-        {artists.length ? (
-          <View style={styles.chosen}>
-            {artists.map((a) => (
-              <Pressable
-                key={a.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Remove ${a.name}`}
-                onPress={() => setArtists((list) => list.filter((x) => x.id !== a.id))}
-                style={styles.chosenArtist}
-              >
-                <Artwork uri={details.get(a.albumId)?.artwork} size={56} round />
-                <Text style={styles.chosenName} numberOfLines={2}>
-                  {a.name}
-                </Text>
-                <Text style={styles.remove}>Remove</Text>
-              </Pressable>
-            ))}
-          </View>
-        ) : (
-          <Body muted>None yet. Switch to Top artists below to search.</Body>
-        )}
-      </Section>
-
       <Section title="Search Apple Music">
         <ChipGroup options={MODES} value={mode} onChange={setMode} />
         <Field
@@ -192,6 +155,43 @@ export default function MusicScreen() {
               })}
         </View>
         {mode === 'artists' && full ? <Body muted>Remove an artist to add another.</Body> : null}
+      </Section>
+
+      <Section title="My anthem">
+        {anthem ? (
+          <View style={{ gap: space.xs }}>
+            <AnthemCard track={anthem} details={details.get(anthem.id)} />
+            <Text accessibilityRole="button" style={styles.remove} onPress={() => setAnthem(null)}>
+              Remove
+            </Text>
+          </View>
+        ) : (
+          <Body muted>None yet. Search for a song above.</Body>
+        )}
+      </Section>
+
+      <Section title={`Top artists (${artists.length} of ${MAX_TOP_ARTISTS})`}>
+        {artists.length ? (
+          <View style={styles.chosen}>
+            {artists.map((a) => (
+              <Pressable
+                key={a.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Remove ${a.name}`}
+                onPress={() => setArtists((list) => list.filter((x) => x.id !== a.id))}
+                style={styles.chosenArtist}
+              >
+                <Artwork uri={details.get(a.albumId)?.artwork} size={56} round />
+                <Text style={styles.chosenName} numberOfLines={2}>
+                  {a.name}
+                </Text>
+                <Text style={styles.remove}>Remove</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : (
+          <Body muted>None yet. Tap Top artists above to search.</Body>
+        )}
       </Section>
     </Screen>
   );
