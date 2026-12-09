@@ -10,6 +10,7 @@ import { useDraft } from '@/features/profile/draft';
 import { editHref } from '@/features/profile/edit';
 import { useMyRoomies } from '@/features/roomies/actions';
 import { ageFrom, formatDate } from '@/lib/dates';
+import { openLegal } from '@/lib/legal';
 import { colors, fonts, space } from '@/theme';
 
 /** One tappable line in "Your profile": what it is, and a short reminder of what you said. */
@@ -182,11 +183,25 @@ export default function AccountScreen() {
       )}
       <Button title="Sign out" variant="secondary" disabled={busy} onPress={confirmSignOut} />
 
+      <View style={styles.legal}>
+        {(
+          [
+            ['support', 'Help and contact'],
+            ['terms', 'Terms of use'],
+            ['privacy', 'Privacy policy'],
+          ] as const
+        ).map(([page, title]) => (
+          <Pressable key={page} accessibilityRole="link" onPress={() => openLegal(page)} hitSlop={6}>
+            <Text style={styles.legalLink}>{title}</Text>
+          </Pressable>
+        ))}
+      </View>
+
       <View style={styles.danger}>
         <Label>Delete account</Label>
         <Body muted>
-          Deletes your profile, photos, matches and messages. A pass you paid for isn’t refunded by deleting; refunds go
-          through the App Store or Google Play.
+          Deletes your profile, photos and matches. Messages you sent stay in the other person’s chat, without your
+          name. A pass you paid for isn’t refunded by deleting; refunds go through the App Store or Google Play.
         </Body>
         <Pressable
           accessibilityRole="button"
@@ -207,6 +222,8 @@ const styles = StyleSheet.create({
   email: { fontFamily: fonts.body, fontSize: 16, color: colors.ink },
   demo: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
   danger: { gap: space.sm, marginTop: space.lg },
+  legal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: space.lg, rowGap: space.sm },
+  legalLink: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.navy, textDecorationLine: 'underline' },
   rows: { paddingVertical: 0, paddingHorizontal: 0, gap: 0 },
   row: {
     flexDirection: 'row',

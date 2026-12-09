@@ -19,6 +19,12 @@ App: **Flatmates Malta**, bundle ID `com.jeffbuttigieg.flatmates`, version 1.0.0
 
 ## The listing
 
+**Web addresses** (text for the pages is in [legal/](legal/), to paste into WordPress):
+
+- Support URL: https://jeffbuttigieg.com/flatmates-malta/
+- Privacy policy URL: https://jeffbuttigieg.com/flatmates-malta/privacy/
+- Terms of use: https://jeffbuttigieg.com/flatmates-malta/terms/
+
 **Name** (30 characters max): Flatmates Malta
 
 **Subtitle** (30 max): Find your flatmate in Malta
