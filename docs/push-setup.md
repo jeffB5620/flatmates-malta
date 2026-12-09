@@ -94,6 +94,8 @@ update: tap **Update**.
 
 While a chat is open on screen, a message for that chat doesn't pop up a banner (you can see it).
 
+First full test passed on 9 Dec 2026 with build 6: message, match, tapping through and the switches.
+
 ### If nothing arrives
 
 - Supabase → Table Editor → **push_tokens**: there should be a row for you after step 4.1. If not,

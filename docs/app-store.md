@@ -15,7 +15,6 @@ App: **Flatmates Malta**, bundle ID `com.jeffbuttigieg.flatmates`, version 1.0.0
 | 7   | **Screenshots**, 6.9-inch iPhone (1320 × 2868), 3 to 10 of them                                            | Claude takes them in the simulator               | Required. One set is enough: Apple scales them for smaller iPhones.                   |
 | 8   | Paid Apps agreement active, with bank and tax details                                                      | Jeff (App Store Connect → Business)              | The passes can't be sold without it. See payments-setup.md.                           |
 | 9   | Both passes attached to the version under **In-App Purchases**, each with a review screenshot              | Jeff, with screenshots from Claude               | First-time in-app purchases are reviewed together with the app.                       |
-| 10  | **Push notifications** for new matches and chat messages, with an on/off setting for each                  | Built; Jeff does the setup in push-setup.md and tests on his iPhone | In the spec for launch. Without them people only see new messages by opening the app. |
 
 ## The listing
 
@@ -135,6 +134,7 @@ Expected result: **18+**.
 
 ## Already done
 
+- Push notifications for messages, Interested and matches, with on/off switches in Account (tested on Jeff's iPhone with build 6, 9 Dec 2026; see push-setup.md).
 - Sign in with Apple is offered next to Google (required when another social login is offered).
 - Delete account in the app (required since 2022).
 - Report and block, and a filter on money requests (guideline 1.2 for chatting with strangers).
