@@ -15,6 +15,7 @@ App: **Flatmates Malta**, bundle ID `com.jeffbuttigieg.flatmates`, version 1.0.0
 | 7   | **Screenshots**, 6.9-inch iPhone (1320 × 2868), 3 to 10 of them                                            | Claude takes them in the simulator               | Required. One set is enough: Apple scales them for smaller iPhones.                   |
 | 8   | Paid Apps agreement active, with bank and tax details                                                      | Jeff (App Store Connect → Business)              | The passes can't be sold without it. See payments-setup.md.                           |
 | 9   | Both passes attached to the version under **In-App Purchases**, each with a review screenshot              | Jeff, with screenshots from Claude               | First-time in-app purchases are reviewed together with the app.                       |
+| 10  | **Push notifications** for new matches and chat messages, with an on/off setting for each                  | Claude builds; Jeff tests on his iPhone          | In the spec for launch. Without them people only see new messages by opening the app. |
 
 ## The listing
 
