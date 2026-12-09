@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useNavigation } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { MoveInDate } from '@/components/MoveInDate';
@@ -137,11 +137,16 @@ function RoomieForm({ link }: { link: RoomieLink }) {
           from === '' && 'the month the room is free (under “Room free from”)',
         ].filter((m): m is string => !!m)
       : [];
-  const save = async () => {
+  // Leaving with unsaved changes asks first: going Back used to drop everything typed here.
+  const snapshot = JSON.stringify([plan, area, rent, bills, from, notes.trim(), bedrooms]);
+  const [initial] = useState(snapshot);
+  const dirty = useRef(false);
+
+  const save = async (): Promise<boolean> => {
     // Say what's missing instead of a grey button nobody can explain.
     if (missing.length) {
       Alert.alert('A little more to add', `Please add ${missing.join(', ')}.`);
-      return;
+      return false;
     }
     setSaving(true);
     const ok = await setRoomiePlan(
@@ -151,8 +156,34 @@ function RoomieForm({ link }: { link: RoomieLink }) {
         : undefined,
     );
     setSaving(false);
-    if (ok) router.back();
+    if (ok) dirty.current = false;
+    return ok;
   };
+  const saveRef = useRef(save);
+  const changed = snapshot !== initial;
+  useEffect(() => {
+    dirty.current = changed;
+    saveRef.current = save;
+  });
+
+  const navigation = useNavigation();
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', (e) => {
+        if (!dirty.current) return;
+        e.preventDefault();
+        Alert.alert('Save your changes?', 'You changed the details of your flat here.', [
+          { text: 'Keep editing', style: 'cancel' },
+          { text: 'Don’t save', style: 'destructive', onPress: () => navigation.dispatch(e.data.action) },
+          {
+            text: 'Save',
+            onPress: () => void saveRef.current().then((ok) => ok && navigation.dispatch(e.data.action)),
+          },
+        ]);
+      }),
+    [navigation],
+  );
+
   const unlink = () =>
     Alert.alert(`Unlink from ${link.roomieName}?`, 'You’ll both go back to looking on your own.', [
       { text: 'Cancel', style: 'cancel' },
@@ -164,7 +195,15 @@ function RoomieForm({ link }: { link: RoomieLink }) {
     ]);
 
   return (
-    <Screen footer={<Button title={saving ? 'Saving…' : 'Save'} disabled={saving} onPress={() => void save()} />}>
+    <Screen
+      footer={
+        <Button
+          title={saving ? 'Saving…' : 'Save'}
+          disabled={saving}
+          onPress={() => void save().then((ok) => ok && router.back())}
+        />
+      }
+    >
       <Heading>You and {link.roomieName}</Heading>
       <Body muted>
         You’re roomies: you show on each other’s profiles, and your matches are people who fit you both. Either of you
