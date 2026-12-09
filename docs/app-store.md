@@ -5,16 +5,16 @@ App: **Flatmates Malta**, bundle ID `com.jeffbuttigieg.flatmates`, version 1.0.0
 
 ## Still to do before submitting
 
-| #   | What                                                                                                       | Who                                              | Why                                                                                   |
-| --- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| 1   | **Privacy policy page** on a public web address                                                            | Jeff decides where; Claude drafts                | Required for every app. The app also tells people they agree to it when they sign up. |
-| 2   | **Terms of use page**, including "no tolerance for objectionable content or abusive users"                 | Jeff decides where; Claude drafts                | Apple requires this for apps where people chat with strangers (guideline 1.2).        |
-| 3   | Links to both pages in the app: on the sign-up screen and on Account                                       | Claude                                           | The sign-up screen mentions them but doesn't link to them yet.                        |
-| 4   | **Support web address** with a way to contact you (an email address is enough)                             | Jeff                                             | Required field. It can be the same site as the privacy policy.                        |
-| 5   | **A review account** for Apple: a seeker with a pass, already matched with someone, with a chat to look at | Claude sets it up in the database; Jeff approves | Reviewers must be able to see the paid features without paying.                       |
-| 7   | **Screenshots**, 6.9-inch iPhone (1320 × 2868), 3 to 10 of them                                            | Claude takes them in the simulator               | Required. One set is enough: Apple scales them for smaller iPhones.                   |
-| 8   | Paid Apps agreement active, with bank and tax details                                                      | Jeff (App Store Connect → Business)              | The passes can't be sold without it. See payments-setup.md.                           |
-| 9   | Both passes attached to the version under **In-App Purchases**, each with a review screenshot              | Jeff, with screenshots from Claude               | First-time in-app purchases are reviewed together with the app.                       |
+| #   | What                                                                                                       | Who                                       | Why                                                                                   |
+| --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------- |
+| 1   | **Privacy policy page** on a public web address                                                            | Jeff decides where; Claude drafts         | Required for every app. The app also tells people they agree to it when they sign up. |
+| 2   | **Terms of use page**, including "no tolerance for objectionable content or abusive users"                 | Jeff decides where; Claude drafts         | Apple requires this for apps where people chat with strangers (guideline 1.2).        |
+| 3   | Links to both pages in the app: on the sign-up screen and on Account                                       | Claude                                    | The sign-up screen mentions them but doesn't link to them yet.                        |
+| 4   | **Support web address** with a way to contact you (an email address is enough)                             | Jeff                                      | Required field. It can be the same site as the privacy policy.                        |
+| 5   | **A review account** for Apple: a seeker with a pass, already matched with someone, with a chat to look at | Jeff (steps under App Review information) | Reviewers must be able to see the paid features without paying.                       |
+| 7   | **Screenshots**, 6.9-inch iPhone (1320 × 2868), 3 to 10 of them                                            | Claude takes them in the simulator        | Required. One set is enough: Apple scales them for smaller iPhones.                   |
+| 8   | Paid Apps agreement active, with bank and tax details                                                      | Jeff (App Store Connect → Business)       | The passes can't be sold without it. See payments-setup.md.                           |
+| 9   | Both passes attached to the version under **In-App Purchases**, each with a review screenshot              | Jeff, with screenshots from Claude        | First-time in-app purchases are reviewed together with the app.                       |
 
 ## The listing
 
@@ -114,13 +114,37 @@ Expected result: **18+**.
 
 ## App Review information
 
-**Sign-in required:** Yes. Username and password: the review account from item 5.
+**Sign-in required:** Yes. Username: the review account's email. Password: the one you chose when you created it.
+
+**Setting up the review account** (item 5, once, about 10 minutes). The reviewer signs in as "Alex", who is looking
+for a room, has a free seeker pass for a year, is matched with Giulia (a test host nobody can sign in as) and
+already has a short chat with her. The script that sets this up is `supabase/seed/review-account.sql`.
+
+1. On your iPhone, open Flatmates Malta. Tap **Account** (top right), then **Sign out**.
+2. Tap **Get started**, pick **I'm looking for a flat with others**, and answer the questions with anything:
+   the script replaces your answers with Alex's profile.
+3. On **Save your profile**, type a new email address you can read, such as your own email with `+review`
+   just before the `@` (it arrives in your normal inbox). Make up a password and keep it somewhere safe:
+   Apple needs it. Tap **Create account**.
+4. Type the 6-digit code from the email and tap **Confirm**.
+5. On your Mac, open `supabase/seed/review-account.sql`. On the line starting with `review_email`, replace
+   the capital-letter placeholder with that email (keep the quotes). Copy the whole file.
+6. In the Supabase dashboard, open **SQL Editor**, paste, and press **Run**. One row with `matched` = true and
+   `messages` = 4 means it worked.
+7. In the app, tap **Account** → **Sign out**, then **I already have an account**, and sign in with the review
+   email and password. You should see Giulia among your matches, the chat under **Messages** (top left),
+   and no request to pay.
+8. In App Store Connect, under **App Review Information**, tick **Sign-in required** and enter the email and
+   password. Then sign out of the app and sign back in to your own account.
+
+If the reviewer skips or blocks Giulia, run the script again: it puts the match and the chat back. Don't run
+`remove-test-people.sql` while the app is in review: it deletes Giulia.
 
 **Notes for the reviewer** (paste into the Notes field):
 
 > Flatmates Malta matches people looking for a room in Malta with each other and with people who have a room to fill.
 >
-> The review account is a person looking for a room. It already has a seeker pass and is matched with a host, so you can open Messages and chat. Chats go to a test account, not a real person.
+> The review account is a person looking for a room. It already has a seeker pass and is matched with Giulia, a host, so you can open Messages (top left) and chat with her. Giulia is a test account, so your messages don't reach a real person.
 >
 > In-app purchases: the Seeker pass and Host pass are one-off, non-renewing 3-month passes. A pass is saved to the person's account on our server, so it comes back after signing in on another device (no separate Restore button is needed).
 >
