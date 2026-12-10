@@ -31,9 +31,10 @@ All in App Store Connect (appstoreconnect.apple.com) → **Apps** → **Flatmate
 **Still Jeff's:**
 
 - Steps 1 to 3.
-- **Add for Review**, and tick all three passes in that list (the version page has no separate pass section any
-  more).
-- Last, **Submit for Review**.
+- ~~Add for Review and Submit for Review~~: **submitted on 10 Dec 2026** with build 9 and all three passes
+  (status "Waiting for Review"). Each pass is added from its own page (Subscriptions → Non-Renewing → pass →
+  Add for Review → the existing draft); the version page doesn't list them.
+- After approval, press **Release** (manual release is on).
 
 **China mainland stays in** (clients come from there). Sidebar → **App Compliance**:
 
