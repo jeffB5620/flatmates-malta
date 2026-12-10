@@ -55,6 +55,9 @@ All in App Store Connect (appstoreconnect.apple.com) → **Apps** → **Flatmate
     `seeker_pass_3m`, `host_pass_3m` and `host_upgrade_3m`: open it, check the price, the English (U.K.)
     display name and description, and under **Review Information** upload a screenshot of that pass screen
     (Claude can take these in the simulator). Status should become **Ready to Submit**.
+    The screenshots are ready in `docs/app-store-screenshots/in-app-purchases/`, one per product and named after
+    it (`seeker_pass_3m.png`, `host_pass_3m.png`, `host_upgrade_3m.png`). They were taken on 10 Dec 2026 in the
+    simulator, which uses the US store, so they show dollar prices; that's fine for review.
 
 **G. The version page** (left sidebar → iOS App → **1.0 Prepare for Submission**)
 
