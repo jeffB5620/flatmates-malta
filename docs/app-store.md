@@ -57,7 +57,8 @@ All in App Store Connect (appstoreconnect.apple.com) → **Apps** → **Flatmate
     (Claude can take these in the simulator). Status should become **Ready to Submit**.
     The screenshots are ready in `docs/app-store-screenshots/in-app-purchases/`, one per product and named after
     it (`seeker_pass_3m.png`, `host_pass_3m.png`, `host_upgrade_3m.png`). They were taken on 10 Dec 2026 in the
-    simulator, which uses the US store, so they show dollar prices; that's fine for review.
+    simulator, which uses the US store, so they show dollar prices; that's fine for review. Uploaded to all three passes in
+    App Store Connect on 10 Dec 2026; what's left for them is ticking them on the version page (step 15).
 
 **G. The version page** (left sidebar → iOS App → **1.0 Prepare for Submission**)
 
