@@ -11,6 +11,68 @@ App: **Flatmates Malta**, bundle ID `com.jeffbuttigieg.flatmates`, version 1.0.0
 | 8   | Paid Apps agreement active, with bank and tax details                                                                                     | Jeff (App Store Connect → Business)       | The passes can't be sold without it. See payments-setup.md.     |
 | 9   | All three passes (`seeker_pass_3m`, `host_pass_3m`, `host_upgrade_3m`) attached under **In-App Purchases**, each with a review screenshot | Jeff, with screenshots from Claude        | First-time in-app purchases are reviewed together with the app. |
 
+## Going live: the order to do it in
+
+All in App Store Connect (appstoreconnect.apple.com) → **Apps** → **Flatmates Malta**, unless it says otherwise.
+
+**A. Before anything else (the server side)**
+
+1. **Email sign-up works for strangers.** Supabase → Authentication → Sign In / Providers → Email:
+   "Confirm email" is **on**, and Authentication → SMTP shows a custom sender. Without a custom sender
+   Supabase sends only a few emails an hour, so new people can't sign up on launch day (see auth-setup.md).
+2. **Supabase plan.** A free Supabase project pauses after a week with no activity, which takes the app
+   offline. Before launch, move the project to Pro: Supabase → Organization → Billing.
+
+**B. Money (item 8)**
+
+3. App Store Connect home page → **Business** → **Agreements**. The **Paid Apps** agreement must say
+   **Active**. If it doesn't, click it and fill in **Bank Accounts** and **Tax Forms** (Malta: the
+   EU VAT details; US tax form W-8BEN). Apple can take a day or two to approve it.
+
+**C. App Information** (left sidebar, under General)
+
+4. **Category:** Lifestyle; secondary: Social Networking.
+5. **Content Rights:** "Does your app contain, show, or access third-party content?" Yes (Apple Music
+   previews), and tick that you have the rights to use it.
+6. **Age Rating** → Edit: answer as under "Age rating" below. It should come out 18+.
+7. Click **Save** (top right).
+
+**D. Pricing and Availability**
+
+8. **Price:** Free (Tier 0).
+9. **Availability:** the app is for Malta, so you can choose just Malta, or all countries so people
+   moving to Malta can download it before they arrive. All countries is the usual choice.
+
+**E. App Privacy**
+
+10. **Privacy Policy URL:** https://jeffbuttigieg.com/flatmates-malta/privacy/
+11. **Get Started** under Data Collection: answer as in the table under "App Privacy" below, then
+    **Publish**.
+
+**F. In-App Purchases (item 9)**
+
+12. Left sidebar → **Monetization** → **In-App Purchases** (non-renewing passes appear here). For each of
+    `seeker_pass_3m`, `host_pass_3m` and `host_upgrade_3m`: open it, check the price, the English (U.K.)
+    display name and description, and under **Review Information** upload a screenshot of that pass screen
+    (Claude can take these in the simulator). Status should become **Ready to Submit**.
+
+**G. The version page** (left sidebar → iOS App → **1.0 Prepare for Submission**)
+
+13. **Promotional Text, Description, Keywords, Support URL** and **Copyright:** paste from "The listing" below.
+14. **Build:** click **Add Build** and pick the newest build (build 8). Answer the encryption question with
+    "None" if it asks.
+15. **In-App Purchases and Subscriptions:** click **+** / **Select** and tick all three passes. This is
+    what sends them for review with the app; if they aren't ticked, Apple rejects the purchases.
+16. **App Review Information:** sign-in details of the review account (item 5, steps below), your
+    contact details, and the reviewer notes below.
+17. **Version Release:** choose **Manually release this version**, so you pick the day it goes live
+    after Apple approves it.
+18. Click **Save**, then **Add for Review** (top right), then **Submit for Review**.
+
+Apple usually answers within a day or two. If they reject it, the message appears under **App Review**
+in the sidebar; paste it to Claude. When it says **Pending Developer Release**, click **Release This
+Version** on the day you want.
+
 ## Screenshots
 
 Uploaded to App Store Connect on 9 December 2026: six screenshots under **iPhone with Dynamic
