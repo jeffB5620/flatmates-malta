@@ -33,8 +33,17 @@ All in App Store Connect (appstoreconnect.apple.com) → **Apps** → **Flatmate
   more).
 - Last, **Submit for Review**.
 
-The app is listed in China mainland. Apple wants a security assessment and an AIGC declaration for that, and
-the app has neither. Taking China mainland out under Pricing and Availability → **Manage Availability** avoids it.
+**China mainland stays in** (clients come from there). Sidebar → **App Compliance**:
+
+- **Security Assessment** → Add Info → **No**, then Save. It's only for end-to-end encrypted chat or AI-generated
+  content; our chat is stored on the server and the app has no AI.
+- **AI Generated or Synthetic Content** → Add Info → answer that the app doesn't offer it, then Save.
+- **ICP Filing Number:** Apple may still ask for one before the app shows in China. It's a Chinese government app
+  registration that normally needs a company in China. If App Review asks, the app still goes live everywhere else.
+
+**EU trader status (Digital Services Act):** App Compliance says you're a **non-trader**. You sell passes, so you count
+as a trader, and without trader status the app isn't shown in EU countries, Malta included. Click **Get Started**
+under Digital Services Act and enter the business address, phone and email that Apple will show on the App Store page.
 
 **A. Before anything else (the server side)**
 
