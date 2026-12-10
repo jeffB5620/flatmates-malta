@@ -10,7 +10,7 @@
     "ios": {
       "bundleIdentifier": "com.jeffbuttigieg.flatmates",
       "appleTeamId": "7HZJ8R5WK5",
-      "buildNumber": "8",
+      "buildNumber": "9",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
@@ -42,6 +42,12 @@
         }
       ],
       "expo-apple-authentication",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.514746132023-e29pqptbuhnah9ktgq2qm1fu162c4gfu"
+        }
+      ],
       [
         "expo-image-picker",
         {
