@@ -15,6 +15,27 @@ App: **Flatmates Malta**, bundle ID `com.jeffbuttigieg.flatmates`, version 1.0.0
 
 All in App Store Connect (appstoreconnect.apple.com) → **Apps** → **Flatmates Malta**, unless it says otherwise.
 
+**Done on 10 Dec 2026 (by Claude, in Jeff's Chrome):**
+
+- Steps 4 to 7: subtitle, categories (Lifestyle / Social Networking) and content rights are set and saved. The age rating
+  is set to 18+ in 173 countries or regions; Apple's questions worked out 4+, so it's an override to 18+.
+- Steps 8 and 9: Free, in all 175 countries or regions.
+- Steps 10 and 11: the privacy policy URL is in, the nine data types are answered as in the table below, and the
+  privacy answers are published.
+- Steps 13, 14 and 17: the listing text, build 8, the reviewer notes, and "Manually release" are saved on the version page.
+
+**Still Jeff's:**
+
+- Steps 1 to 3.
+- Item 5: the review account. Put its email and password under Sign-In Information.
+- Contact Information on the version page: name, phone and email.
+- Then **Add for Review**, and tick all three passes in that list (the version page has no separate pass section any
+  more).
+- Last, **Submit for Review**.
+
+The app is listed in China mainland. Apple wants a security assessment and an AIGC declaration for that, and
+the app has neither. Taking China mainland out under Pricing and Availability → **Manage Availability** avoids it.
+
 **A. Before anything else (the server side)**
 
 1. **Email sign-up works for strangers.** Supabase → Authentication → Sign In / Providers → Email:
