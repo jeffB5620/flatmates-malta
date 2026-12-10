@@ -41,9 +41,8 @@ All in App Store Connect (appstoreconnect.apple.com) → **Apps** → **Flatmate
 - **ICP Filing Number:** Apple may still ask for one before the app shows in China. It's a Chinese government app
   registration that normally needs a company in China. If App Review asks, the app still goes live everywhere else.
 
-**EU trader status (Digital Services Act):** App Compliance says you're a **non-trader**. You sell passes, so you count
-as a trader, and without trader status the app isn't shown in EU countries, Malta included. Click **Get Started**
-under Digital Services Act and enter the business address, phone and email that Apple will show on the App Store page.
+**EU trader status (Digital Services Act):** done on 10 Dec 2026. Contact details are verified and the app is marked as a
+trader app, so it can be shown in the EU. China compliance (Security Assessment, AI content): both answered, Active.
 
 **A. Before anything else (the server side)**
 
