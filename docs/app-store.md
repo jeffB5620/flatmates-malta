@@ -24,12 +24,14 @@ All in App Store Connect (appstoreconnect.apple.com) → **Apps** → **Flatmate
   privacy answers are published.
 - Steps 13, 14 and 17: the listing text, build 8, the reviewer notes, and "Manually release" are saved on the version page.
 
+- Later on 10 Dec: build 9 (Google sign-in working) replaced build 8; Marketing URL set to https://flatmatesmalta.com/.
+  The review account (seeker, matched with Giulia) and contact details are saved. The three passes are complete
+  (Non-Renewing Subscriptions → Manage); "Prepare for Submission" is their normal status until the first submission.
+
 **Still Jeff's:**
 
 - Steps 1 to 3.
-- Item 5: the review account. Put its email and password under Sign-In Information.
-- Contact Information on the version page: name, phone and email.
-- Then **Add for Review**, and tick all three passes in that list (the version page has no separate pass section any
+- **Add for Review**, and tick all three passes in that list (the version page has no separate pass section any
   more).
 - Last, **Submit for Review**.
 
