@@ -34,6 +34,23 @@ function fail(error: unknown): Outcome {
   return { kind: 'error', message: friendlyAuthError(message) };
 }
 
+/**
+ * Like fail(), but when there's no plain sentence for the error it shows Google's or
+ * Supabase's own reason (and code), so a failed Google sign-in can be diagnosed.
+ */
+function failGoogle(error: unknown): Outcome {
+  const message = error instanceof Error ? error.message : String(error);
+  const friendly = friendlyAuthError(message);
+  if (friendly !== friendlyAuthError('')) return { kind: 'error', message: friendly };
+  const code = (error as { code?: unknown } | null)?.code;
+  const reason =
+    code !== undefined && code !== null && !message.includes(String(code)) ? `${code}: ${message}` : message;
+  return {
+    kind: 'error',
+    message: `Google sign-in didn’t work (${reason || 'no reason given'}). Try again, or use email.`,
+  };
+}
+
 export async function signUpWithEmail(email: string, password: string): Promise<Outcome> {
   const address = email.trim().toLowerCase();
   if (!supabase) return signInDemo('email', address);
@@ -138,12 +155,12 @@ export async function signInWithGoogle(): Promise<Outcome> {
       return { kind: 'error', message: 'Google didn’t send a sign-in token. Try again.' };
     }
     const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: response.data.idToken });
-    if (error) return fail(error);
+    if (error) return failGoogle(error);
     const givenName = response.data.user.givenName;
     if (givenName && !useDraft.getState().firstName) useDraft.getState().set({ firstName: givenName });
     return { kind: 'signedIn' };
   } catch (e) {
-    return fail(e);
+    return failGoogle(e);
   }
 }
 
