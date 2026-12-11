@@ -3,7 +3,9 @@ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, useFonts } from '
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
+import { Platform } from 'react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { useAuthListener } from '@/features/auth/store';
 import { useChatSync } from '@/features/chat/remote';
@@ -12,6 +14,11 @@ import { usePeopleLoader } from '@/features/people/store';
 import { colors, fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+
+// Android draws the app behind the keyboard (edge to edge), so the window no longer shrinks when the
+// keyboard opens. react-native-keyboard-controller tracks the keyboard there. iOS keeps its own
+// handling (automaticallyAdjustKeyboardInsets, KeyboardAvoidingView), unchanged.
+const KeyboardRoot = Platform.OS === 'android' ? KeyboardProvider : Fragment;
 
 export default function RootLayout() {
   const [loaded] = useFonts({ Fraunces_600SemiBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
@@ -27,7 +34,7 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <>
+    <KeyboardRoot>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -66,6 +73,6 @@ export default function RootLayout() {
           options={{ title: 'Your matches', headerBackVisible: false, gestureEnabled: false }}
         />
       </Stack>
-    </>
+    </KeyboardRoot>
   );
 }

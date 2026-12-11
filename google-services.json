@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "514746132023",
+    "project_id": "named-berm-517314-k1",
+    "storage_bucket": "named-berm-517314-k1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514746132023:android:8ba6327a5dd0a81fdcc1b2",
+        "android_client_info": {
+          "package_name": "com.jeffbuttigieg.flatmates"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "514746132023-e1285bpvel9fili7t7jgbn9sp0p3pr8p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDUVOPJA1CqhTVmJMZu9d9XQHTSaNiD8CA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "514746132023-e1285bpvel9fili7t7jgbn9sp0p3pr8p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "514746132023-e29pqptbuhnah9ktgq2qm1fu162c4gfu.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.jeffbuttigieg.flatmates",
+                "app_store_id": "6844186402"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

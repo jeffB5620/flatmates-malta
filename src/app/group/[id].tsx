@@ -1,6 +1,16 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import {
+  Alert,
+  FlatList,
+  KeyboardAvoidingView as NativeKeyboardAvoidingView,
+  Platform,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { KeyboardAvoidingView as AndroidKeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bubble, chatStyles as styles, MEET_UP_OPTIONS } from '@/components/ChatParts';
@@ -24,6 +34,9 @@ import { useMyRoomies } from '@/features/roomies/actions';
 import { colors, HEADER_MAX_SCALE, space } from '@/theme';
 
 /** A roomie group chat: two roomies and a third person. */
+// Android draws behind the keyboard, so the composer is lifted by keyboard-controller there.
+const KeyboardAvoidingView = Platform.OS === 'android' ? AndroidKeyboardAvoidingView : NativeKeyboardAvoidingView;
+
 export default function GroupChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const threadId = groupThreadId(id);
@@ -191,11 +204,7 @@ export default function GroupChatScreen() {
           ),
         }}
       />
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={insets.top + 52}
-      >
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={insets.top + 52}>
         <FlatList
           ref={list}
           data={messages}

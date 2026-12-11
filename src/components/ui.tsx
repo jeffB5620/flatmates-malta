@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,6 +12,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, DISPLAY_MAX_SCALE, fonts, radius, space } from '@/theme';
@@ -24,7 +26,16 @@ export function Screen({
   footer?: ReactNode;
   scroll?: boolean;
 }) {
-  const body = scroll ? (
+  const body = !scroll ? null : Platform.OS === 'android' ? (
+    // Android: scrolls the text box you're typing in above the keyboard.
+    <KeyboardAwareScrollView
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      bottomOffset={space.lg}
+    >
+      {children}
+    </KeyboardAwareScrollView>
+  ) : (
     <ScrollView
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
@@ -34,12 +45,10 @@ export function Screen({
     >
       {children}
     </ScrollView>
-  ) : (
-    <View style={[styles.content, { flex: 1 }]}>{children}</View>
   );
   return (
     <SafeAreaView style={styles.screen} edges={['bottom']}>
-      {body}
+      {body ?? <View style={[styles.content, { flex: 1 }]}>{children}</View>}
       {footer ? <View style={styles.footer}>{footer}</View> : null}
     </SafeAreaView>
   );

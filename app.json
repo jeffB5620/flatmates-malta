@@ -19,6 +19,8 @@
     },
     "android": {
       "package": "com.jeffbuttigieg.flatmates",
+      "versionCode": 1,
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#14294B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -57,6 +59,7 @@
         }
       ],
       "./plugins/withSceneLifecycle",
+      "./plugins/withAndroidUploadSigning",
       [
         "expo-audio",
         {
