@@ -138,6 +138,23 @@ item 9), and the webhook must be redeployed before a purchase of it is recorded.
 - **Keep the webhook on "Both Production and Sandbox".** Apple's reviewers buy with sandbox
   accounts; production-only would leave them without the pass and get the app rejected. Only
   sandbox testers we create can make sandbox purchases.
-- **Google Play:** create the same three products (one-time products) in Play Console, add a Play Store
-  app in RevenueCat and set `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`. Do this before the Android release.
 - **Boost** (in the spec) has no product yet.
+
+## Google Play (set up 11 Dec 2026)
+
+- **Play Console → Monetise with Play → One-time products:** `seeker_pass_3m`, `host_pass_3m` and
+  `host_upgrade_3m`, each with one purchase option `buy` (type Buy, backwards compatible), Digital
+  content, all 174 countries. Prices were set in bulk from a pre-VAT EUR amount so that every euro
+  country shows the same price as the App Store: €4.23 → €4.99, €8.47 → €9.99. (Entering €4.99 adds
+  VAT on top and gives €5.99.)
+- **RevenueCat → Apps → "Flatmates Malta (Play Store)":** package `com.jeffbuttigieg.flatmates`, the
+  three products added by hand as **Consumable** (so a pass can be bought again; non-consumable would
+  allow only one purchase per person ever). The public key (`goog_…`) is in `.env` as
+  `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`.
+- **Service account:** RevenueCat checks Play purchases with the `revenuecat@prospectiq-511017`
+  service account (shared with IQ Card). It has View app information, View financial data and Manage
+  orders and subscriptions on Flatmates Malta in Play Console → Users and permissions. Its JSON key
+  (`prospectiq-511017-…json`, in `~/Developer/ProspectIQ-wallet-keys/`) is uploaded on the RevenueCat
+  app page under "Service Account Credentials JSON".
+- **Testing:** add testers' Google accounts under Play Console → Settings → License testing so they
+  can buy without being charged.
