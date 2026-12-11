@@ -43,6 +43,9 @@ export default function RootLayout() {
           headerTintColor: colors.navy,
           headerTitleStyle: { fontFamily: fonts.bodySemiBold, color: colors.navy },
           headerBackButtonDisplayMode: 'minimal',
+          // Android puts titles on the left, where they collide with headerLeft
+          // buttons (Messages on the matches screen); centre them as on iOS.
+          headerTitleAlign: 'center',
           contentStyle: { backgroundColor: colors.cream },
         }}
       >
